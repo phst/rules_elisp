@@ -89,14 +89,15 @@ emacs(
 emacs(
     name = "emacs_31",
     format = "tar.xz",
-    integrity = "sha384-h6ZYgI3s8kLzbTuxFvsnIVc9KbkjYKfEcGE+NWs8PVR6FYzxQx1UVe/TbDxqNG/o",
-    strip_prefix = "emacs-31.1",
+    integrity = "sha384-libHVZmJGupKxs8e0XsKGE825mTukv7uPWA6xV5zFwNlmQlnckXqxQ6TaYj4B7Vq",
+    strip_prefix = "emacs-31.2",
     type = "source",
     urls = [
-        "https://ftp.fau.de/gnu/emacs/emacs-31.1.tar.xz",
-        "https://mirrors.ocf.berkeley.edu/gnu/emacs/emacs-31.1.tar.xz",
-        "https://ftpmirror.gnu.org/emacs/emacs-31.1.tar.xz",
-        "https://ftp.gnu.org/gnu/emacs/emacs-31.1.tar.xz",
+        "https://alpha.gnu.org/gnu/emacs/pretest/emacs-31.2-rc2.tar.xz",
+        # "https://ftp.fau.de/gnu/emacs/emacs-31.2.tar.xz",
+        # "https://mirrors.ocf.berkeley.edu/gnu/emacs/emacs-31.2.tar.xz",
+        # "https://ftpmirror.gnu.org/emacs/emacs-31.2.tar.xz",
+        # "https://ftp.gnu.org/gnu/emacs/emacs-31.2.tar.xz",
     ],
 )
 
