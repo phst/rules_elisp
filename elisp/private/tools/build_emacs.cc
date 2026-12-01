@@ -221,7 +221,12 @@ static absl::Status Build(const FileName& source, const FileName& install,
   ABSL_RETURN_IF_ERROR(
       Run(temp, build, bash, configure, std::move(configure_args)));
 
-  std::vector<NativeString> make_args = {RULES_ELISP_NATIVE_LITERAL("install")};
+  std::vector<NativeString> make_args = {
+      RULES_ELISP_NATIVE_LITERAL("install"),
+      // Work around https://bugs.gnu.org/82355.
+      // We can remove the workaround once we drop support for Emacs 31.
+      RULES_ELISP_NATIVE_LITERAL("MAKEINFO=:"),
+  };
   ABSL_RETURN_IF_ERROR(Run(temp, build, bash, make, std::move(make_args)));
 
   // Build directory no longer needed, delete it.
