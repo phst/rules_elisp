@@ -1468,57 +1468,44 @@ absl::StatusOr<int> RunProcess(const FileName& program,
         absl::StrFormat("Finite deadline %v unsupported", options.deadline));
   }
   posix_spawn_file_actions_t actions;
-  if (const int error = posix_spawn_file_actions_init(&actions); error != 0) {
-    return SpawnStatus(error) << "posix_spawn_file_actions_init";
-  }
+  ABSL_RETURN_IF_ERROR(SpawnStatus(posix_spawn_file_actions_init(&actions)))
+      << "posix_spawn_file_actions_init";
   const absl::Cleanup cleanup = [&actions] {
-    if (const int error = posix_spawn_file_actions_destroy(&actions);
-        error != 0) {
-      LOG(ERROR) << SpawnStatus(error) << "posix_spawn_file_actions_destroy";
-    }
+    const int error = posix_spawn_file_actions_destroy(&actions);
+    LOG_IF(ERROR, error != 0)
+        << SpawnStatus(error) << "posix_spawn_file_actions_destroy";
   };
   if (options.output_file.has_value()) {
     constexpr int oflag = O_WRONLY | O_CREAT | O_TRUNC | O_NOCTTY;
     constexpr mode_t mode = S_IRUSR | S_IWUSR;
-    if (const int error = posix_spawn_file_actions_addopen(
-            &actions, STDOUT_FILENO, options.output_file->pointer(), oflag,
-            mode);
-        error != 0) {
-      return SpawnStatus(error) << absl::StreamFormat(
-                 "posix_spawn_file_actions_addopen(..., %d, %#s, %#x, %#04o)",
-                 STDOUT_FILENO, *options.output_file, oflag, mode);
-    }
-    if (const int error = posix_spawn_file_actions_adddup2(
-            &actions, STDOUT_FILENO, STDERR_FILENO);
-        error != 0) {
-      return SpawnStatus(error) << absl::StreamFormat(
-                 "posix_spawn_file_actions_adddup2(..., %d, %d)", STDOUT_FILENO,
-                 STDERR_FILENO);
-    }
+    ABSL_RETURN_IF_ERROR(SpawnStatus(posix_spawn_file_actions_addopen(
+        &actions, STDOUT_FILENO, options.output_file->pointer(), oflag, mode)))
+        << absl::StreamFormat(
+               "posix_spawn_file_actions_addopen(..., %d, %#s, %#x, %#04o)",
+               STDOUT_FILENO, *options.output_file, oflag, mode);
+    ABSL_RETURN_IF_ERROR(SpawnStatus(posix_spawn_file_actions_adddup2(
+        &actions, STDOUT_FILENO, STDERR_FILENO)))
+        << absl::StreamFormat("posix_spawn_file_actions_adddup2(..., %d, %d)",
+                              STDOUT_FILENO, STDERR_FILENO);
   }
   if (options.directory.has_value()) {
     // TODO: Switch to posix_spawn_file_actions_addchdir once that’s widely
     // available.
 #  pragma GCC diagnostic push
 #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    const int result = posix_spawn_file_actions_addchdir_np(
-        &actions, options.directory->pointer());
+    ABSL_RETURN_IF_ERROR(SpawnStatus(posix_spawn_file_actions_addchdir_np(
+        &actions, options.directory->pointer())))
+        << absl::StreamFormat("posix_spawn_file_actions_addchdir_np(..., %#s)",
+                              *options.directory);
 #  pragma GCC diagnostic pop
-    if (result != 0) {
-      return SpawnStatus(result) << absl::StreamFormat(
-                 "posix_spawn_file_actions_addchdir_np(..., %#s)",
-                 *options.directory);
-    }
   }
   const std::vector<char* absl_nullable> argv = Pointers(args_vec);
   const std::vector<char* absl_nullable> envp = Pointers(final_env);
   pid_t pid;
-  const int error = posix_spawn(&pid, abs_program.pointer(), &actions, nullptr,
-                                argv.data(), envp.data());
-  if (error != 0) {
-    return SpawnStatus(error)
-           << absl::StreamFormat("posix_spawn(..., %#s)", abs_program);
-  }
+  ABSL_RETURN_IF_ERROR(
+      SpawnStatus(posix_spawn(&pid, abs_program.pointer(), &actions, nullptr,
+                              argv.data(), envp.data())))
+      << absl::StreamFormat("posix_spawn(..., %#s)", abs_program);
   pid_t status;
   int wstatus;
   do {
