@@ -201,6 +201,12 @@ static absl::StatusBuilder ErrnoStatus(
   const int code = errno;
   return ErrorStatus(std::error_code(code, std::generic_category()), location);
 }
+
+static absl::StatusBuilder SpawnStatus(
+    const int error,
+    const absl::SourceLocation location = absl::SourceLocation::current()) {
+  return ErrorStatus(std::error_code(error, std::system_category()), location);
+}
 #endif
 
 }  // namespace
@@ -1507,7 +1513,7 @@ absl::StatusOr<int> RunProcess(const FileName& program,
   const int error = posix_spawn(&pid, abs_program.pointer(), &actions, nullptr,
                                 argv.data(), envp.data());
   if (error != 0) {
-    return ErrorStatus(std::error_code(error, std::system_category()))
+    return SpawnStatus(error)
            << absl::StreamFormat("posix_spawn(..., %#s)", abs_program);
   }
   pid_t status;
