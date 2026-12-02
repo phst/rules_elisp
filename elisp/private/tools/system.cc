@@ -1468,27 +1468,30 @@ absl::StatusOr<int> RunProcess(const FileName& program,
         absl::StrFormat("Finite deadline %v unsupported", options.deadline));
   }
   posix_spawn_file_actions_t actions;
-  if (posix_spawn_file_actions_init(&actions) != 0) {
-    return ErrnoStatus() << "posix_spawn_file_actions_init";
+  if (const int error = posix_spawn_file_actions_init(&actions); error != 0) {
+    return SpawnStatus(error) << "posix_spawn_file_actions_init";
   }
   const absl::Cleanup cleanup = [&actions] {
-    if (posix_spawn_file_actions_destroy(&actions) != 0) {
-      LOG(ERROR) << ErrnoStatus() << "posix_spawn_file_actions_destroy";
+    if (const int error = posix_spawn_file_actions_destroy(&actions);
+        error != 0) {
+      LOG(ERROR) << SpawnStatus(error) << "posix_spawn_file_actions_destroy";
     }
   };
   if (options.output_file.has_value()) {
     constexpr int oflag = O_WRONLY | O_CREAT | O_TRUNC | O_NOCTTY;
     constexpr mode_t mode = S_IRUSR | S_IWUSR;
-    if (posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO,
-                                         options.output_file->pointer(), oflag,
-                                         mode) != 0) {
-      return ErrnoStatus() << absl::StreamFormat(
+    if (const int error = posix_spawn_file_actions_addopen(
+            &actions, STDOUT_FILENO, options.output_file->pointer(), oflag,
+            mode);
+        error != 0) {
+      return SpawnStatus(error) << absl::StreamFormat(
                  "posix_spawn_file_actions_addopen(..., %d, %#s, %#x, %#04o)",
                  STDOUT_FILENO, *options.output_file, oflag, mode);
     }
-    if (posix_spawn_file_actions_adddup2(&actions, STDOUT_FILENO,
-                                         STDERR_FILENO) != 0) {
-      return ErrnoStatus() << absl::StreamFormat(
+    if (const int error = posix_spawn_file_actions_adddup2(
+            &actions, STDOUT_FILENO, STDERR_FILENO);
+        error != 0) {
+      return SpawnStatus(error) << absl::StreamFormat(
                  "posix_spawn_file_actions_adddup2(..., %d, %d)", STDOUT_FILENO,
                  STDERR_FILENO);
     }
@@ -1502,7 +1505,7 @@ absl::StatusOr<int> RunProcess(const FileName& program,
         &actions, options.directory->pointer());
 #  pragma GCC diagnostic pop
     if (result != 0) {
-      return ErrnoStatus() << absl::StreamFormat(
+      return SpawnStatus(result) << absl::StreamFormat(
                  "posix_spawn_file_actions_addchdir_np(..., %#s)",
                  *options.directory);
     }
