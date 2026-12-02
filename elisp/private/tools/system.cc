@@ -794,8 +794,7 @@ absl::Status CreateDirectory(const FileName& name) {
   }
 #else
   constexpr mode_t mode = S_IRWXU;
-  const int result = mkdir(name.pointer(), mode);
-  if (result != 0) {
+  if (mkdir(name.pointer(), mode) != 0) {
     return ErrnoStatus() << absl::StreamFormat("mkdir(%#s, %#04o)", name, mode);
   }
 #endif
@@ -838,8 +837,7 @@ absl::Status RemoveDirectory(const FileName& name) {
     return WindowsStatus() << absl::StreamFormat("RemoveDirectoryW(%#s)", name);
   }
 #else
-  const int result = rmdir(name.pointer());
-  if (result != 0) {
+  if (rmdir(name.pointer()) != 0) {
     return ErrnoStatus() << absl::StreamFormat("rmdir(%#s)", name);
   }
 #endif
@@ -968,8 +966,7 @@ absl::Status RemoveTree(const FileName& directory) {
 #else
   constexpr int fd_limit = 100;
   constexpr int flags = FTW_DEPTH | FTW_MOUNT | FTW_PHYS;
-  const int result = nftw(abs.pointer(), Remove, fd_limit, flags);
-  if (result != 0) {
+  if (nftw(abs.pointer(), Remove, fd_limit, flags) != 0) {
     return ErrnoStatus() << absl::StreamFormat("nftw(%#s, ..., %d, %#x)", abs,
                                                fd_limit, flags);
   }
@@ -1240,8 +1237,7 @@ absl::Status Unlink(const FileName& file) {
     return WindowsStatus() << absl::StreamFormat("DeleteFileW(%#s)", file);
   }
 #else
-  const int result = unlink(file.pointer());
-  if (result != 0) {
+  if (unlink(file.pointer()) != 0) {
     return ErrnoStatus() << absl::StreamFormat("unlink(%#s)", file);
   }
 #endif
