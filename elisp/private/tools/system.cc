@@ -196,15 +196,10 @@ static absl::StatusBuilder HResultStatus(
   return ErrorStatus(HResultError(hr), location);
 }
 #else
-[[nodiscard]] static std::error_code ErrnoError() {
-  const int code = errno;
-  return std::error_code(code, std::generic_category());
-}
-
 static absl::StatusBuilder ErrnoStatus(
     const absl::SourceLocation location = absl::SourceLocation::current()) {
-  const std::error_code code = ErrnoError();
-  return ErrorStatus(code, location);
+  const int code = errno;
+  return ErrorStatus(std::error_code(code, std::generic_category()), location);
 }
 #endif
 
