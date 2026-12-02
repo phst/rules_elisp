@@ -109,20 +109,17 @@ namespace rules_elisp {
 
 namespace {
 
-static absl::Status MakeErrorStatus(const std::error_code& code) {
-  if (!code) return absl::OkStatus();
-  const std::error_condition condition = code.default_error_condition();
-  const std::string message = absl::StrCat(code.category().name(), "/",
-                                           code.value(), ": ", code.message());
-  return condition.category() == std::generic_category()
-             ? absl::ErrnoToStatus(condition.value(), message)
-             : absl::UnknownError(message);
-}
-
 static absl::StatusBuilder ErrorStatus(
     const std::error_code& code,
     const absl::SourceLocation location = absl::SourceLocation::current()) {
-  return absl::StatusBuilder(MakeErrorStatus(code), location);
+  if (!code) return absl::StatusBuilder();
+  const std::error_condition condition = code.default_error_condition();
+  const std::string message = absl::StrCat(code.category().name(), "/",
+                                           code.value(), ": ", code.message());
+  absl::Status status = condition.category() == std::generic_category()
+                            ? absl::ErrnoToStatus(condition.value(), message)
+                            : absl::UnknownError(message);
+  return absl::StatusBuilder(std::move(status), location);
 }
 
 #ifdef _WIN32
