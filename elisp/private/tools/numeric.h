@@ -1,4 +1,4 @@
-// Copyright 2020-2025 Google LLC
+// Copyright 2020-2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,9 +15,12 @@
 #ifndef ELISP_PRIVATE_TOOLS_NUMERIC_H_
 #define ELISP_PRIVATE_TOOLS_NUMERIC_H_
 
+#include <algorithm>
 #include <limits>
 #include <optional>
 #include <type_traits>
+
+#include "absl/meta/type_traits.h"
 
 namespace rules_elisp {
 
@@ -57,6 +60,16 @@ constexpr std::optional<T> Multiply(const A a, const B b) {
   static_assert(std::is_unsigned_v<R>);
   const R r = a * b;
   return r / b == a ? CastNumber<T>(r) : std::nullopt;
+}
+
+template <typename T, T low, T high, typename F>
+constexpr T Clamp(const F n) {
+  static_assert(std::is_integral_v<T>);
+  static_assert(std::is_integral_v<F>);
+  static_assert(low <= high);
+  static_assert(InRange<F>(low));
+  static_assert(InRange<F>(high));
+  return static_cast<T>(std::clamp(F{n}, F{low}, F{high}));
 }
 
 }  // namespace rules_elisp

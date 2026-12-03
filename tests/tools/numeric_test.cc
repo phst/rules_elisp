@@ -1,4 +1,4 @@
-// Copyright 2025 Philipp Stephani
+// Copyright 2025, 2026 Philipp Stephani
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -82,6 +82,26 @@ TEST(MultiplyTest, WorksIfExact) {
 TEST(MultiplyTest, ReturnsNullOnOverflow) {
   EXPECT_EQ(Multiply<std::uint8_t>(1000u, 1u), std::nullopt);
   EXPECT_EQ(Multiply<std::uint8_t>(50u, 30u), std::nullopt);
+}
+
+TEST(ClampTest, ClampsFromSmallToLarge) {
+  EXPECT_EQ((Clamp<std::int64_t, 1, 7>(std::int32_t{0})), 1);
+  EXPECT_EQ((Clamp<std::int64_t, 1, 7>(std::int32_t{1})), 1);
+  EXPECT_EQ((Clamp<std::int64_t, 1, 7>(std::int32_t{7})), 7);
+  EXPECT_EQ((Clamp<std::int64_t, 1, 7>(std::int32_t{10})), 7);
+
+  EXPECT_EQ((Clamp<std::int64_t, -128, 0>(std::int8_t{-128})), -128);
+  EXPECT_EQ((Clamp<std::int64_t, 0, 127>(std::int8_t{127})), 127);
+}
+
+TEST(ClampTest, ClampsFromLargeToSmall) {
+  EXPECT_EQ((Clamp<std::int8_t, -128, 127>(std::int32_t{-1000})), -128);
+  EXPECT_EQ((Clamp<std::int8_t, -128, 127>(std::int32_t{1000})), 127);
+}
+
+TEST(ClampTest, ClampsFromSignedToUnsigned) {
+  EXPECT_EQ((Clamp<std::uint8_t, 0, 2>(std::int16_t{-10})), 0);
+  EXPECT_EQ((Clamp<std::uint8_t, 100, 255>(std::int32_t{255})), 255);
 }
 
 }  // namespace

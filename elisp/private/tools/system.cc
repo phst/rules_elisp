@@ -56,7 +56,6 @@
 
 #undef StrCat
 
-#include <algorithm>  // IWYU pragma: keep, only on Windows
 #include <array>      // IWYU pragma: keep, only on Windows
 #include <cerrno>
 #include <cstddef>
@@ -1424,11 +1423,9 @@ absl::StatusOr<int> RunProcess(const FileName& program,
     }
   };
   const DWORD timeout_ms =
-      has_deadline
-          ? static_cast<DWORD>(std::clamp(
-                absl::ToInt64Milliseconds(options.deadline - absl::Now()),
-                std::int64_t{0}, std::int64_t{MAXDWORD}))
-          : INFINITE;
+      has_deadline ? Clamp<DWORD, 0, MAXDWORD>(absl::ToInt64Milliseconds(
+                         options.deadline - absl::Now()))
+                   : INFINITE;
   switch (::WaitForSingleObject(process_info.hProcess, timeout_ms)) {
     case WAIT_OBJECT_0:
       break;
