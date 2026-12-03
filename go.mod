@@ -18,7 +18,7 @@ go 1.26.7
 
 require (
 	github.com/bazelbuild/bazel-gazelle v0.54.0
-	github.com/bazelbuild/buildtools v0.0.0-20260904073137-eaa4d125b423
+	github.com/bazelbuild/buildtools v1.0.0-rc.1
 	github.com/bazelbuild/rules_go v0.65.0
 	github.com/goaux/decowriter v1.0.0
 	github.com/google/go-cmp v0.7.0
@@ -29,6 +29,7 @@ require (
 
 require (
 	github.com/bazel-contrib/bazel-gazelle/v2 v2.0.0-3 // indirect
+	github.com/bazel-contrib/buildtools/v10 v10.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/google/addlicense v1.2.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
