@@ -434,7 +434,8 @@ the corresponding element in the return value will be nil."
   (declare (ftype (function (vector t) (or null vector))))
   (cl-check-type vector vector)
   (pcase form
-    (`(,(or 'if 'when 'unless 'while) ,cond . ,_)
+    (`(,(or 'if 'when 'unless 'while 'static-if 'static-when 'static-unless)
+       ,cond . ,_)
      (let ((branches (vector nil nil)))
        (@instrument-branch vector branches (list cond) nil 0 1)
        branches))
@@ -486,7 +487,7 @@ the corresponding element in the return value will be nil."
      (let ((branches (vector nil nil)))
        (@instrument-branch vector branches (list expr) nil 0 1)
        branches))
-    (`(,(or 'if-let 'if-let* 'when-let 'when-let* 'and-let*)
+    (`(,(or 'if-let 'if-let* 'when-let 'when-let* 'and-let* 'while-let)
        ,(and (pred proper-list-p) spec) . ,_)
      (let ((branches (make-vector (* 2 (length spec)) nil)))
        (cl-loop for binding in spec
