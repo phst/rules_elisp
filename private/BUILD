@@ -25,6 +25,10 @@ package(
 
 licenses(["notice"])
 
+# TODO: Rework treat_warnings_as_errors once
+# https://github.com/bazelbuild/bazel/pull/28975 is merged and released to all
+# supported Bazel versions.  See https://github.com/bazelbuild/bazel/issues/2762
+# and https://github.com/bazelbuild/rules_cc/issues/209.
 bool_flag(
     name = "treat_warnings_as_errors",
     build_setting_default = False,
