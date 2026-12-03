@@ -126,17 +126,6 @@ static absl::StatusBuilder ErrorStatus(
   return absl::StatusBuilder(MakeErrorStatus(code), location);
 }
 
-[[nodiscard]] static std::error_code ErrnoError() {
-  const int code = errno;
-  return std::error_code(code, std::generic_category());
-}
-
-static absl::StatusBuilder ErrnoStatus(
-    const absl::SourceLocation location = absl::SourceLocation::current()) {
-  const std::error_code code = ErrnoError();
-  return ErrorStatus(code, location);
-}
-
 #ifdef _WIN32
 [[nodiscard]] static std::error_code WindowsError() {
   const DWORD code = ::GetLastError();
@@ -209,6 +198,17 @@ static absl::StatusBuilder HResultStatus(
     const HRESULT hr,
     const absl::SourceLocation location = absl::SourceLocation::current()) {
   return ErrorStatus(HResultError(hr), location);
+}
+#else
+[[nodiscard]] static std::error_code ErrnoError() {
+  const int code = errno;
+  return std::error_code(code, std::generic_category());
+}
+
+static absl::StatusBuilder ErrnoStatus(
+    const absl::SourceLocation location = absl::SourceLocation::current()) {
+  const std::error_code code = ErrnoError();
+  return ErrorStatus(code, location);
 }
 #endif
 
@@ -772,7 +772,8 @@ absl::Status WriteFile(const FileName& file, const std::string_view contents) {
   DIR* const absl_nullable handle = opendir(directory.pointer());
   if (handle == nullptr) return false;
   const absl::Cleanup cleanup = [handle] {
-    if (closedir(handle) != 0) LOG(ERROR) << ErrnoStatus() << "closedir";
+    const bool ok = closedir(handle) == 0;
+    PLOG_IF(ERROR, !ok) << "closedir";
   };
   while (true) {
     const struct dirent* const absl_nullable entry = readdir(handle);
@@ -885,7 +886,8 @@ absl::StatusOr<std::vector<FileName>> ListDirectory(
     return ErrnoStatus() << absl::StreamFormat("opendir(%#s)", dir);
   }
   const absl::Cleanup cleanup = [handle] {
-    if (closedir(handle) != 0) LOG(ERROR) << ErrnoStatus() << "closedir";
+    const bool ok = closedir(handle) == 0;
+    PLOG_IF(ERROR, !ok) << "closedir";
   };
   const std::string pat(pattern);
   while (true) {
@@ -992,9 +994,8 @@ absl::Status CopyFile(const FileName& from, const FileName& to) {
                                                from_flags);
   }
   const absl::Cleanup close_from = [from_fd] {
-    if (close(from_fd) != 0) {
-      LOG(ERROR) << ErrnoStatus() << absl::StreamFormat("close(%d)", from_fd);
-    }
+    const bool ok = close(from_fd) == 0;
+    PLOG_IF(ERROR, !ok) << absl::StreamFormat("close(%d)", from_fd);
   };
 
   // Don’t allow copying directories and other irregular files.
@@ -1016,9 +1017,8 @@ absl::Status CopyFile(const FileName& from, const FileName& to) {
                                                to_flags, to_mode);
   }
   const absl::Cleanup close_to = [to_fd] {
-    if (close(to_fd) != 0) {
-      LOG(ERROR) << ErrnoStatus() << absl::StreamFormat("close(%d)", to_fd);
-    }
+    const bool ok = close(to_fd) == 0;
+    PLOG_IF(ERROR, !ok) << absl::StreamFormat("close(%d)", to_fd);
   };
 #  ifdef __APPLE__
   constexpr copyfile_flags_t copy_flags =
@@ -1275,9 +1275,8 @@ absl::StatusOr<FileName> CreateTemporaryDirectory() {
   }
   const absl::StatusOr<FileName> result = FileName::FromString(name);
   if (!result.ok()) {
-    if (rmdir(name) != 0) {
-      LOG(ERROR) << ErrnoStatus() << absl::StreamFormat("rmdir(%#s)", name);
-    }
+    const bool ok = rmdir(name) == 0;
+    PLOG_IF(ERROR, !ok) << absl::StreamFormat("rmdir(%#s)", name);
     return result.status();
   }
   return *std::move(result);
@@ -1328,9 +1327,8 @@ static void FlushEverything() {
   std::wcout.flush();
   std::cerr.flush();
   std::wcerr.flush();
-  if (std::fflush(nullptr) != 0) {
-    LOG(ERROR) << ErrnoStatus() << "fflush(nullptr)";
-  }
+  const bool ok = std::fflush(nullptr) == 0;
+  PLOG_IF(ERROR, !ok) << "fflush(nullptr)";
 }
 
 absl::StatusOr<int> RunProcess(const FileName& program,
