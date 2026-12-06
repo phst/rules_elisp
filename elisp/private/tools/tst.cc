@@ -174,16 +174,6 @@ static absl::StatusOr<int> RunTest(
     emacs_args.push_back(RULES_ELISP_NATIVE_LITERAL("--skip-tag=") + quoted);
   }
 
-  emacs_args.push_back(RULES_ELISP_NATIVE_LITERAL("--"));
-
-  if (!original_args.empty()) {
-    original_args.remove_prefix(1);
-    for (const NativeStringView arg : original_args) {
-      ABSL_ASSIGN_OR_RETURN(const NativeString quoted, QuoteArg(arg));
-      emacs_args.push_back(quoted);
-    }
-  }
-
   ABSL_ASSIGN_OR_RETURN(Environment env, runfiles.Environ());
   env.Merge(std::move(orig_env));
 
@@ -193,6 +183,29 @@ static absl::StatusOr<int> RunTest(
   // TODO: Remove once we drop support for Bazel 9 and below.
   env.Add(RULES_ELISP_NATIVE_LITERAL("LC_CTYPE"),
           RULES_ELISP_NATIVE_LITERAL("C.UTF-8"));
+
+  // Before Bazel 9.4, Bazel doesn’t set HOME in tests
+  // (cf. https://github.com/bazelbuild/bazel/pull/31438), causing Emacs to use
+  // the invoking user’s home directory for various purposes.  In the worst
+  // case, tests might accidentally overwrite user data.  Work around this by
+  // setting HOME to TEST_TMPDIR as recommended in
+  // https://bazel.build/reference/test-encyclopedia#initial-conditions.
+  // However, pass a flag to the Lisp test runner to restore the state of HOME
+  // if necessary.  TODO: Remove this once we drop support for Bazel 9.4 and
+  // below.
+  if (env.Add(RULES_ELISP_NATIVE_LITERAL("HOME"), temp_dir.string())) {
+    emacs_args.push_back(RULES_ELISP_NATIVE_LITERAL("--unset-home"));
+  }
+
+  emacs_args.push_back(RULES_ELISP_NATIVE_LITERAL("--"));
+
+  if (!original_args.empty()) {
+    original_args.remove_prefix(1);
+    for (const NativeStringView arg : original_args) {
+      ABSL_ASSIGN_OR_RETURN(const NativeString quoted, QuoteArg(arg));
+      emacs_args.push_back(quoted);
+    }
+  }
 
   std::vector<FileName> inputs;
   std::vector<FileName> outputs;
