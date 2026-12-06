@@ -17,7 +17,6 @@
 visibility("private")
 
 def _local_config_impl(ctx):
-    is_default_bazel_version = not ctx.getenv("USE_BAZEL_VERSION")
     makeinfo = _local_binary(ctx, "makeinfo", "MAKEINFO")
     xmllint = _local_binary(ctx, "xmllint", "XMLLINT")
     ctx.template(
@@ -35,7 +34,6 @@ def _local_config_impl(ctx):
         {
             '"[makeinfo]"': repr(makeinfo),
             '"[xmllint]"': repr(xmllint),
-            "[is_default_bazel_version]": repr(is_default_bazel_version),
         },
         executable = False,
     )
