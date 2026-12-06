@@ -20,6 +20,8 @@
 
 ;;; Code:
 
+(require 'ert-x)
+
 ;; Test that the environment is set up as expected.  See URL
 ;; ‘https://bazel.build/reference/test-encyclopedia#initial-conditions’.
 
@@ -70,5 +72,11 @@
 
 (ert-deftest BAZEL_TEST ()
   (should (getenv "BAZEL_TEST")))
+
+;; Test that ‘ert-remote-temporary-file-directory’ works as expected.
+(ert-deftest ert-remote-temporary-file-directory ()
+  (skip-when (eq system-type 'windows-nt))
+  (should ert-remote-temporary-file-directory)
+  (should (file-remote-p ert-remote-temporary-file-directory)))
 
 ;;; run-tst-test.el ends here
