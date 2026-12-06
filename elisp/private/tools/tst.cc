@@ -116,7 +116,7 @@ static absl::StatusOr<int> RunTest(
     const Options& opts, absl::Span<const NativeStringView> original_args) {
   ABSL_ASSIGN_OR_RETURN(
       const Runfiles runfiles,
-      Runfiles::Create(ExecutableKind::kBinary, BAZEL_CURRENT_REPOSITORY,
+      Runfiles::Create(ExecutableKind::kTest, BAZEL_CURRENT_REPOSITORY,
                        original_args));
   ABSL_ASSIGN_OR_RETURN(const std::string wrapper,
                         ToNarrow(opts.wrapper, Encoding::kAscii));
