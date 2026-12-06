@@ -16,7 +16,6 @@
 
 visibility("public")
 
-IS_DEFAULT_BAZEL_VERSION = [is_default_bazel_version]
 MAKEINFO = "[makeinfo]"
 XMLLINT = "[xmllint]"
 

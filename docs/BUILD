@@ -14,7 +14,6 @@
 
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@local_config//:config.bzl", "IS_DEFAULT_BAZEL_VERSION")
 load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("//elisp:elisp_binary.bzl", "elisp_binary")
 load("//elisp:elisp_manual.bzl", "elisp_manual")
@@ -61,11 +60,7 @@ diff_test(
     # installed version and the version used for development (on macOS) don’t
     # match.
     # FIXME: Find a better solution.
-    #
-    # The output of starlark_doc_extract slightly differs between Bazel
-    # versions, so run this test only with the default Bazel version.
-    # FIXME: Find a better solution.
-    target_compatible_with = ["@platforms//os:macos" if IS_DEFAULT_BAZEL_VERSION else "@platforms//:incompatible"],
+    target_compatible_with = ["@platforms//os:macos"],
 )
 
 DOCS = [
