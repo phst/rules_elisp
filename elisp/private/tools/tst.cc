@@ -122,10 +122,26 @@ static absl::StatusOr<int> RunTest(
                         ToNarrow(opts.wrapper, Encoding::kAscii));
   ABSL_ASSIGN_OR_RETURN(const FileName emacs, runfiles.Resolve(wrapper));
 
+  ABSL_ASSIGN_OR_RETURN(Environment orig_env, Environment::Current());
+
+  // Before Bazel 9.4, Bazel doesn’t set HOME
+  // (cf. https://github.com/bazelbuild/bazel/pull/31438), causing Emacs to use
+  // the calling user’s home directory for its ‘user-emacs-directory’, which
+  // could cause tests to accidentally write there.  Work around this by passing
+  // --init-directory with a temporary directory.
+  // TODO: Remove this once we drop support for Bazel 9.4 and below.
+  ABSL_ASSIGN_OR_RETURN(const FileName temp_dir,
+                        FileName::FromString(orig_env.Get(
+                            RULES_ELISP_NATIVE_LITERAL("TEST_TMPDIR"))),
+                        _ << "environment variable TEST_TMPDIR unset or empty");
+  ABSL_ASSIGN_OR_RETURN(const FileName init_dir,
+                        temp_dir.Child(RULES_ELISP_NATIVE_LITERAL("emacs")));
+
   std::vector<NativeString> emacs_args = {
       RULES_ELISP_NATIVE_LITERAL("--quick"),
       RULES_ELISP_NATIVE_LITERAL("--batch"),
       RULES_ELISP_NATIVE_LITERAL("--no-build-details"),
+      RULES_ELISP_NATIVE_LITERAL("--init-directory=") + init_dir.string(),
   };
   if (opts.module_assertions) {
     emacs_args.push_back(RULES_ELISP_NATIVE_LITERAL("--module-assertions"));
@@ -169,7 +185,6 @@ static absl::StatusOr<int> RunTest(
   }
 
   ABSL_ASSIGN_OR_RETURN(Environment env, runfiles.Environ());
-  ABSL_ASSIGN_OR_RETURN(Environment orig_env, Environment::Current());
   env.Merge(std::move(orig_env));
 
   // We need this, otherwise Emacs doesn’t correctly decode its command-line

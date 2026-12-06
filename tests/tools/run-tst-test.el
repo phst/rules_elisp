@@ -79,4 +79,9 @@
   (should ert-remote-temporary-file-directory)
   (should (file-remote-p ert-remote-temporary-file-directory)))
 
+(ert-deftest user-emacs-directory ()
+  "Test that ‘user-emacs-directory’ is in a temporary directory."
+  (should (file-name-absolute-p user-emacs-directory))
+  (should (file-in-directory-p user-emacs-directory (getenv "TEST_TMPDIR"))))
+
 ;;; run-tst-test.el ends here
