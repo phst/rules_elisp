@@ -22,6 +22,10 @@
 
 ;;; Code:
 
+;; Load Tramp first so that ‘ert-remote-temporary-file-directory’ works as
+;; expected.
+(require 'tramp)
+
 (require 'backtrace)
 (require 'bytecomp)
 (require 'cl-lib)
