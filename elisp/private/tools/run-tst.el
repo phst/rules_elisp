@@ -1033,6 +1033,7 @@ exact copies as equal."
            (push (intern (unquote test)) skip-tests))
           ((rx bos "--skip-tag=" (let tag (+ anything)) eos)
            (push (intern (unquote tag)) skip-tags))
+          ("--unset-home" (setenv "HOME" nil))
           (unknown (error "Unknown command-line switch %s" unknown)))))
     (cl-callf nreverse test-sources)
     (cl-callf nreverse skip-tests)

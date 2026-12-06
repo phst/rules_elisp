@@ -211,11 +211,12 @@ class Environment final {
     return it == map_.end() ? NativeString() : it->second;
   }
 
-  void Add(const NativeStringView key, const NativeStringView value) {
+  bool Add(const NativeStringView key, const NativeStringView value) {
     ABSL_CHECK(!key.empty()) << "empty environment variable";
     ABSL_CHECK(!ContainsNull(key));
     ABSL_CHECK(!ContainsNull(value));
-    map_.try_emplace(key, value);
+    const auto [it, inserted] = map_.try_emplace(key, value);
+    return inserted;
   }
 
   void Put(const NativeStringView key, const NativeStringView value) {
