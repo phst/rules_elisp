@@ -73,8 +73,8 @@
 (ert-deftest BAZEL_TEST ()
   (should (getenv "BAZEL_TEST")))
 
-;; Test that ‘ert-remote-temporary-file-directory’ works as expected.
 (ert-deftest ert-remote-temporary-file-directory ()
+  "Test that ‘ert-remote-temporary-file-directory’ works as expected."
   (skip-when (eq system-type 'windows-nt))
   (should ert-remote-temporary-file-directory)
   (should (file-remote-p ert-remote-temporary-file-directory)))
