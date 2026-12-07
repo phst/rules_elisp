@@ -1,4 +1,4 @@
-# Copyright 2023-2025 Google LLC
+# Copyright 2023-2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,14 +17,16 @@
 module(
     name = "rules_elisp",
     bazel_compatibility = [
-        # Only support versions where compatibility_level is a no-op
-        # (i.e. Bazel 8.6+ and 9.1+).
         ">=8.6.0",
         "-9.0.0",
         "-9.0.1",
         "-9.0.2",
     ],
 )
+
+# We only support versions where compatibility_level is a no-op (i.e. Bazel 8.6+
+# and 9.1+).  This comment is here to not break automated version injection.
+# TODO: Fix the BCR code.
 
 ## Production dependencies
 
