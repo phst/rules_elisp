@@ -78,7 +78,7 @@ def _elisp_cc_module_impl(ctx):
     # at least with llvm-cov.  See
     # https://github.com/bazelbuild/bazel/issues/15974.
     metadata_files = []
-    if ctx.configuration.coverage_enabled and ctx.coverage_instrumented():
+    if ctx.configuration.coverage_enabled and cc_helper.is_code_coverage_enabled(ctx):
         # @rules_cc//cc/coverage:collect_cc_coverage.sh requires a file whose
         # name ends in “runtime_objects_list.txt”.
         objects_list = ctx.actions.declare_file(ctx.label.name + ".runtime_objects_list.txt")
