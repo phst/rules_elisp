@@ -106,10 +106,11 @@ def _elisp_cc_module_impl(ctx):
             transitive_compiled_files = depset([lib]),
             transitive_load_path = depset(load_path),
         ),
-        coverage_common.instrumented_files_info(
+        cc_helper.create_cc_instrumented_files_info(
             ctx,
-            source_attributes = ["srcs"],
-            dependency_attributes = ["deps", "data"],
+            cc_config = ctx.fragments.cpp,
+            cc_toolchain = cc_toolchain,
+            feature_configuration = feature_configuration,
             metadata_files = metadata_files,
         ),
     ]
