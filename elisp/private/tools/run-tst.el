@@ -766,7 +766,7 @@ Lisp source file that has been instrumented with Edebug using
                 (cl-callf2 cl-remove nil frequencies)
                 ;; If fewer than two branches are left, we don’t really have any
                 ;; meaningful branch coverage data.
-                (when (> (length frequencies) 1)
+                (when (length> frequencies 1)
                   (let* ((u (@hash-get-or-put line branches
                               (make-hash-table :test #'eql)))
                          (v (@hash-get-or-put offset u
