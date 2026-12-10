@@ -31,6 +31,13 @@ buildifier_test(
     name = "buildifier_test",
     size = "medium",
     timeout = "short",
+    exclude_patterns = [
+        # Temporarily exclude this file while Buildifier and Gazelle disagree.
+        # TODO: Remove the next line once
+        # https://github.com/bazel-contrib/bazel-gazelle/pull/2527 has been
+        # released to Gazelle.
+        "./elisp/private/tools/BUILD",
+    ],
     lint_mode = "warn",
     lint_warnings = ["all"],
     no_sandbox = True,
