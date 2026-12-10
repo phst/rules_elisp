@@ -297,6 +297,8 @@ static_assert(INT_MAX <= PTRDIFF_MAX, "unsupported architecture");
     kParseError)                                                              \
   X(kMissingRequiredField, "missing-required-field",                          \
     "Required protocol buffer field not present", kNil)                       \
+  X(kRequiredFieldCheckFailed, "required-field-check-failed",                 \
+    "Could not check for missing required protocol buffer fields", kNil)      \
   X(kArenaFusionFailed, "arena-fusion-failed",                                \
     "Internal protocol buffer error", kNil)                                   \
   X(kNoPresence, "no-presence",                                               \
@@ -4155,8 +4157,12 @@ static emacs_value CheckRequired(emacs_env* env,
   struct MessageArg msg = ExtractMessage(ctx, args[0]);
   if (msg.type == NULL) return NULL;
   upb_FieldPathEntry* fields;
-  if (upb_util_HasUnsetRequired(msg.value, msg.type, DefPool(ctx), &fields)) {
+  upb_Status status;
+  upb_Status_Clear(&status);
+  if (upb_util_HasUnsetRequired(msg.value, msg.type, DefPool(ctx), &fields,
+                                &status)) {
     assert(fields != NULL && fields->field != NULL);
+    assert(upb_Status_IsOk(&status));
     emacs_value paths = Nil(ctx);
     upb_FieldPathEntry* it = fields;
     while (it->field != NULL) {
@@ -4175,6 +4181,10 @@ static emacs_value CheckRequired(emacs_env* env,
     free(fields);
     Signal2(ctx, kMissingRequiredField, MakeMessageName(ctx, msg.type),
             Nreverse(ctx, paths));
+  } else if (!upb_Status_IsOk(&status)) {
+    // Out of memory; signal a different error.
+    assert(fields == NULL);
+    ProtoError(ctx, kRequiredFieldCheckFailed, &status);
   }
   return Nil(ctx);
 }
