@@ -87,6 +87,20 @@ sh_test(
     }),
 )
 
+sh_test(
+    name = "module_test",
+    size = "medium",
+    timeout = "short",
+    srcs = ["module_test.sh"],
+    args = ["$(execpath //:MODULE.bazel)"],
+    data = ["//:MODULE.bazel"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+)
+
 bzl_library(
     name = "local_config",
     srcs = ["local_config.bzl"],
