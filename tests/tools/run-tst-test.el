@@ -84,4 +84,26 @@
   (should (file-name-absolute-p user-emacs-directory))
   (should (file-in-directory-p user-emacs-directory (getenv "TEST_TMPDIR"))))
 
+;;; Tests for special forms
+
+;; These tests are mainly useful in coverage mode.  They test that code still
+;; works correctly when instrumented for
+;; coverage.
+
+(ert-deftest static-if ()
+  (message (static-if (eq system-type 'darwin) "Darwin" "Something else")))
+
+(static-if (macrop 'static-when)
+    (ert-deftest static-when ()
+      (message (static-when (eq system-type 'darwin) "Darwin"))))
+
+(static-if (macrop 'static-unless)
+    (ert-deftest static-unless ()
+      (message (static-unless (eq system-type 'windows-nt) "Not MS-Windows"))))
+
+(ert-deftest handler-bind ()
+  (with-demoted-errors "Error in ‘handler-bind’: %S"
+    (handler-bind ((error (lambda (err) (message "Got error %S" err))))
+      (error "Foo"))))
+
 ;;; run-tst-test.el ends here
