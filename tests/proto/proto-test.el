@@ -170,6 +170,17 @@
                    (concat "#<protocol buffer message google.protobuf.Duration "
                            "{ seconds: 3456 }>")))))
 
+(ert-deftest elisp/proto/message-empty-p ()
+  (let ((message (elisp/proto/make 'tests.proto.Test)))
+    (ert-info ("After creating empty message")
+      (should (elisp/proto/message-empty-p message)))
+    (elisp/proto/set-field message 'optional_int32 123)
+    (ert-info ("After setting field")
+      (should-not (elisp/proto/message-empty-p message)))
+    (elisp/proto/clear-message message)
+    (ert-info ("After clearing message")
+      (should (elisp/proto/message-empty-p message)))))
+
 (ert-deftest elisp/proto/array-p ()
   (let* ((message (tests/proto/Test-new :repeated_int32 [1 2 3]))
          (array (elisp/proto/field message 'repeated_int32))
