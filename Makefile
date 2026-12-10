@@ -47,7 +47,7 @@ examples/ext/MODULE.bazel.lock:
 .bcr/patches/strip.patch: MODULE.bazel
 	mkdir -p /tmp/a /tmp/b
 	cp -p $< /tmp/a/MODULE.bazel
-	sed '/^## Development dependencies$$/q' $< > /tmp/b/MODULE.bazel
+	sed '/^## Development dependencies$$/,$$d' $< > /tmp/b/MODULE.bazel
 	(cd /tmp && ! diff -u a/MODULE.bazel b/MODULE.bazel) > $@
 
 index.html:
