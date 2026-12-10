@@ -916,6 +916,11 @@
      (should (equal (seq-into packed_int32 'vector) [1 2 3])))
     (otherwise (ert-fail otherwise))))
 
+(ert-deftest elisp/proto/parse-json/invalid-utf-8 ()
+  (should-error
+   (elisp/proto/parse-json 'tests/proto/Test "{\"optionalString\":\"\xFF\"}")
+   :type 'elisp/proto/json-parse-error))
+
 (ert-deftest elisp/proto/parse-json/discard-unknown ()
   (pcase (elisp/proto/parse-json 'tests/proto/Test
                                  "{\"packedInt32\":[1,2,3],\"unknown\":8765}"
