@@ -51,3 +51,7 @@ import %workspace%/common.bazelrc
 # Release configuration
 build:release --compilation_mode=opt
 build:release --stamp
+
+# Avoid logspam.
+# TODO: Remove this flag once it’s set by default.
+build --incompatible_default_to_explicit_init_py
