@@ -13,7 +13,7 @@
 # limitations under the License.
 
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
-load("@buildifier//:rules.bzl", "buildifier_test")
+load("@buildifier//:rules.bzl", "buildifier", "buildifier_test")
 load("@gazelle//:def.bzl", "DEFAULT_LANGUAGES", "gazelle", "gazelle_binary", "gazelle_test")
 load("@rules_go//go:def.bzl", "TOOLS_NOGO", "nogo")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -26,6 +26,12 @@ package(
 )
 
 licenses(["notice"])
+
+buildifier(
+    name = "buildifier",
+    lint_mode = "warn",
+    lint_warnings = ["all"],
+)
 
 buildifier_test(
     name = "buildifier_test",
