@@ -193,6 +193,12 @@ This predicate returns whether the given protocol buffer message object is
 mutable.
 #+END_defun
 
+#+ATTR_TEXINFO: :options elisp/proto/message-empty-p message
+#+BEGIN_defun
+This predicate returns whether no known fields or extensions are set in the
+given protocol buffer message object.
+#+END_defun
+
 #+ATTR_TEXINFO: :options Type elisp/proto/array
 #+BEGIN_deftp
 #+CINDEX: protocol buffer array

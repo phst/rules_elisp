@@ -161,6 +161,7 @@ static_assert(INT_MAX <= PTRDIFF_MAX, "unsupported architecture");
 #include "upb/json/encode.h"
 #include "upb/mem/arena.h"
 #include "upb/message/array.h"
+#include "upb/message/compare.h"
 #include "upb/message/map.h"
 #include "upb/message/message.h"
 #include "upb/reflection/def.h"
@@ -3350,6 +3351,17 @@ static emacs_value MessageMutableP(emacs_env* env,
   return MakeBoolean(ctx, msg.ptr->mutable);
 }
 
+static emacs_value MessageEmptyP(emacs_env* env,
+                                 ptrdiff_t nargs ABSL_ATTRIBUTE_UNUSED,
+                                 emacs_value* args, void* data) {
+  struct Context ctx = {env, data};
+  assert(nargs == 1);
+  struct MessageArg msg = ExtractMessage(ctx, args[0]);
+  if (msg.type == NULL) return NULL;
+  return MakeBoolean(
+      ctx, upb_Message_IsEmpty(msg.value, upb_MessageDef_MiniTable(msg.type)));
+}
+
 static emacs_value HasField(emacs_env* env,
                             ptrdiff_t nargs ABSL_ATTRIBUTE_UNUSED,
                             emacs_value* args, void* data) {
@@ -4404,6 +4416,11 @@ int EXPORT emacs_module_init(struct emacs_runtime* rt) {
         "Signal an error if MESSAGE is not a protocol buffer message.\n\n"
         "(fn message)",
         Params1(kMessage), kT, kNoSideEffects, MessageMutableP);
+  Defun(ctx, "elisp/proto/message-empty-p", 1, 1,
+        "Return whether no known fields or extensions in MESSAGE are set.\n"
+        "Signal an error if MESSAGE is not a protocol buffer message.\n\n"
+        "(fn message)",
+        Params1(kMessage), kT, kNoSideEffects, MessageEmptyP);
   Defun(ctx, "elisp/proto/print-message", 1, 2,
         "Print protocol buffer MESSAGE to STREAM.\n"
         "MESSAGE must be a protocol buffer message object, i.e., its type\n"

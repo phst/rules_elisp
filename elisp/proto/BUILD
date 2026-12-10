@@ -163,6 +163,7 @@ elisp_cc_module(
         "@protobuf//upb/json",
         "@protobuf//upb/mem",
         "@protobuf//upb/message",
+        "@protobuf//upb/message:compare",
         "@protobuf//upb/message:types",
         "@protobuf//upb/reflection",
         "@protobuf//upb/text",
