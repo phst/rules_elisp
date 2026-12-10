@@ -130,4 +130,8 @@ register_toolchains(
 
 ## Development dependencies
 
+# TODO: Add dev_dependency = True once we drop support for Bazel 9.2 and below.
+# See https://github.com/bazelbuild/bazel/pull/30782,
+# https://github.com/bazelbuild/bazel/issues/25362, and
+# https://github.com/bazelbuild/bazel/issues/25189.
 include("//:dev.MODULE.bazel")
