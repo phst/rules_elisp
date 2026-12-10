@@ -1,9 +1,10 @@
---- a/MODULE.bazel	2026-12-10 22:11:17
-+++ b/MODULE.bazel	2026-12-10 22:11:29
-@@ -129,15 +129,3 @@
+--- a/MODULE.bazel	2026-12-11 07:19:59
++++ b/MODULE.bazel	2026-12-11 07:24:24
+@@ -128,16 +128,3 @@
+     "//elisp:emacs_31_toolchain",
  )
  
- ## Development dependencies
+-## Development dependencies
 -
 -# This section must be removed before publishing this module to the
 -# Bazel Central Registry, because only the root module may use include
