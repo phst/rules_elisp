@@ -3227,7 +3227,9 @@ static emacs_value ParseJson(emacs_env* env, ptrdiff_t nargs, emacs_value* args,
   emacs_value discard_unknown = Nil(ctx);
   const struct KeySpec spec = {kCDiscardUnknown, &discard_unknown};
   if (!ParseKeys(ctx, 1, &spec, nargs - 2, args + 2)) return NULL;
-  int options = IsNil(ctx, discard_unknown) ? 0 : upb_JsonDecode_IgnoreUnknown;
+  int options =
+      upb_JsonDecode_ValidateUtf8_Enforce |
+      (IsNil(ctx, discard_unknown) ? 0 : upb_JsonDecode_IgnoreUnknown);
   struct LispArena arena = MakeArena(ctx);
   if (arena.ptr == NULL) return NULL;
   const upb_MessageDef* def = FindMessageByStructName(ctx, args[0]);
