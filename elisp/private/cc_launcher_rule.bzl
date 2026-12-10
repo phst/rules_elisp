@@ -36,5 +36,5 @@ def cc_launcher_rule(*, launcher_deps, attrs = {}, fragments = [], toolchains = 
         } | attrs,
         fragments = ["cpp"] + fragments,
         toolchains = use_cc_toolchain() + toolchains,
-        **kwargs
+        **kwargs,
     )
