@@ -1,9 +1,15 @@
---- a/MODULE.bazel	2026-12-10 22:05:52
-+++ b/MODULE.bazel	2026-12-10 22:06:52
-@@ -129,9 +129,3 @@
+--- a/MODULE.bazel	2026-12-10 22:11:17
++++ b/MODULE.bazel	2026-12-10 22:11:29
+@@ -129,15 +129,3 @@
  )
  
  ## Development dependencies
+-
+-# This section must be removed before publishing this module to the
+-# Bazel Central Registry, because only the root module may use include
+-# statements.  See
+-# https://bazel.build/external/faq#why-does-module-bazel-not-support-loads.
+-# Therefore, we have an appropriate patch in the file .bcr/patches/strip.patch.
 -
 -# TODO: Add dev_dependency = True once we drop support for Bazel 9.2 and below.
 -# See https://github.com/bazelbuild/bazel/pull/30782,
