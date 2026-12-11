@@ -51,7 +51,6 @@ LAUNCHER_DEPS = [
     Label("@abseil-cpp//absl/log"),
     Label("@abseil-cpp//absl/log:globals"),
     Label("@abseil-cpp//absl/log:initialize"),
-    Label("@abseil-cpp//absl/meta:type_traits"),
     Label("@abseil-cpp//absl/status"),
     Label("@abseil-cpp//absl/status:statusor"),
     Label("@abseil-cpp//absl/types:span"),
