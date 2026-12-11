@@ -58,6 +58,9 @@ jobs:
           - os: macos-latest
             cc: gcc-14
       fail-fast: false
+    concurrency:
+      group: ${{matrix.os}}.${{matrix.cc}}
+      queue: max
     runs-on: ${{matrix.os}}
     steps:
       - name: Check out repository
