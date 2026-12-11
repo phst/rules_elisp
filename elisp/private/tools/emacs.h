@@ -21,14 +21,15 @@
 
 #include <string_view>
 
+#include "absl/status/statusor.h"
 #include "absl/types/span.h"
 
 #include "elisp/private/tools/platform.h"
 
 namespace rules_elisp {
 
-[[noreturn]] void Main(RepositoryType type, std::string_view install,
-                       absl::Span<const NativeStringView> original_args);
+absl::StatusOr<int> Main(RepositoryType type, std::string_view install,
+                         absl::Span<const NativeStringView> original_args);
 
 }  // namespace rules_elisp
 

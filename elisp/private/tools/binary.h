@@ -19,14 +19,15 @@
 #  error this file requires at least C++17
 #endif
 
+#include "absl/status/statusor.h"
 #include "absl/types/span.h"
 
 #include "elisp/private/tools/platform.h"
 
 namespace rules_elisp {
 
-[[noreturn]] void Main(const Options& opts,
-                       absl::Span<const NativeStringView> original_args);
+absl::StatusOr<int> Main(const Options& opts,
+                         absl::Span<const NativeStringView> original_args);
 
 }  // namespace rules_elisp
 
