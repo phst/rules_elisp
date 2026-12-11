@@ -36,7 +36,7 @@ def rlocation(format, label):
 
     Args:
       format: a format string, must contain exactly one %s sequence
-      label: a Blaze label denoting a runfile
+      label: a Bazel label denoting a runfile
 
     Returns:
       a quoted version of
@@ -56,7 +56,7 @@ def runfileflag(label):
     """Returns a flag string that can be used with testutil.RunfileFlag.
 
     Args:
-      label: a Blaze label denoting a runfile
+      label: a Bazel label denoting a runfile
 
     Returns:
       a quoted string of the form
