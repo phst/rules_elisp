@@ -39,6 +39,7 @@ TEST_DATA = [
     # https://go.dev/ref/mod#zip-path-size-constraints.
     "testäα𝐴🐈'.txt",
     "//tests/runfiles/addlicense",
+    "@buildifier",
 ]
 
 write_file(
