@@ -34,6 +34,14 @@ buildifier_test(
     lint_mode = "warn",
     lint_warnings = ["all"],
     no_sandbox = True,
+    # This test doesn’t work on Windows due to
+    # https://github.com/keith/buildifier-prebuilt/issues/184.
+    # TODO: Remove the next attribute once
+    # https://github.com/keith/buildifier-prebuilt/issues/184 is fixed.
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
     workspace = "//:MODULE.bazel",
 )
 
