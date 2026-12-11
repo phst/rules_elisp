@@ -64,6 +64,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
+#include <iomanip>
 #include <ios>
 #include <iostream>
 #include <locale>
@@ -1514,7 +1515,13 @@ absl::StatusOr<int> RunProcess(const FileName& program,
   if (status != pid) {
     return ErrnoStatus() << absl::StreamFormat("waitpid(%d, ..., 0)", pid);
   }
-  return WIFEXITED(wstatus) ? WEXITSTATUS(wstatus) : 0xFF;
+  if (WIFEXITED(wstatus)) return WEXITSTATUS(wstatus);
+  if (WIFSIGNALED(wstatus)) {
+    // Use the same behavior as Bash, see Info node ‘(bash) Exit Status’.
+    return 128 + Clamp<int, 0, 127>(WTERMSIG(wstatus));
+  }
+  LOG(FATAL) << "Subprocess neither exited nor signaled; status is " << std::hex
+             << std::showbase << std::setw(10) << wstatus;
 #endif
 }
 
