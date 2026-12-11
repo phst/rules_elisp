@@ -38,6 +38,7 @@ TEST_DATA = [
     # This filename contains non-letter characters and can’t be checked in; see
     # https://go.dev/ref/mod#zip-path-size-constraints.
     "testäα𝐴🐈'.txt",
+    "//tests/runfiles/addlicense",
 ]
 
 write_file(
@@ -48,7 +49,8 @@ write_file(
 
 elisp_test(
     name = "runfiles_test",
-    size = "small",
+    size = "medium",
+    timeout = "short",
     srcs = ["runfiles-test.el"],
     args = [runfileflag(t) for t in TEST_DATA],
     data = TEST_DATA,

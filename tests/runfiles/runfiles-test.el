@@ -23,12 +23,14 @@
 (require 'elisp/runfiles/runfiles)
 
 (require 'ert)
+(require 'ert-x)
 
 (defvar @flag/test.txt)
 (defvar @flag/test-manifest)
 (defvar @flag/test-mapping)
 (defvar @flag/testäα𝐴.txt)
 (defvar @flag/testäα𝐴🐈\'.txt)
+(defvar @flag///tests/runfiles/addlicense)
 
 (while command-line-args-left
   (pcase (pop command-line-args-left)
@@ -164,6 +166,20 @@ context."
                                                    :caller-repo caller-repo)
                          (expand-file-name want temp-dir))))))
     (delete-directory temp-dir :recursive)))
+
+(ert-deftest elisp/runfiles/runfiles-test/indirect ()
+  "Verify that we can run a program that is an indirect data dependency."
+  (let* ((virtual @flag///tests/runfiles/addlicense)
+         (real (elisp/runfiles/rlocation virtual))
+         (env (elisp/runfiles/env-vars))
+         (process-environment (append env process-environment)))
+    (ert-info ((format "%S → %S" virtual real) :prefix "addlicense: ")
+      (ert-info ((prin1-to-string env) :prefix "Runfiles environment: ")
+        (ert-with-test-buffer (:name "Output")
+          (let ((status (process-file real nil t nil "-h")))
+            (unless (eql 0 status)
+              (message "Output:\n%s" (buffer-string))
+              (ert-fail (format "Exit status %S" status)))))))))
 
 ;; Local Variables:
 ;; read-symbol-shorthands: (("@" . "tests/runfiles/runfiles-test--"))
