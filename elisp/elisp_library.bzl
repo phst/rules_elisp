@@ -27,6 +27,7 @@ def _elisp_library_impl(ctx):
         deps = [(d[DefaultInfo], d[EmacsLispInfo]) for d in ctx.attr.deps],
         load_path = ctx.attr.load_path,
         data = ctx.files.data,
+        runfiles_targets = ctx.attr.data + ctx.attr.deps,
         tags = ctx.attr.tags,
         fatal_warnings = ctx.attr.fatal_warnings,
     )

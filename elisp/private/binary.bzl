@@ -46,6 +46,7 @@ def binary(ctx, *, srcs, tags, defines):
         deps = [(d[DefaultInfo], d[EmacsLispInfo]) for d in ctx.attr.deps],
         load_path = [],
         data = ctx.files.data,
+        runfiles_targets = ctx.attr.deps + ctx.attr.data,
         tags = ctx.attr.tags,
         fatal_warnings = ctx.attr.fatal_warnings,
     )
@@ -133,5 +134,5 @@ def binary(ctx, *, srcs, tags, defines):
         root_symlinks = links,
     )
     emacs_runfiles = emacs.default_runfiles
-    runfiles = bin_runfiles.merge(emacs_runfiles).merge(launcher_runfiles)
+    runfiles = bin_runfiles.merge(emacs_runfiles).merge(launcher_runfiles).merge(default_info.default_runfiles)
     return executable, runfiles

@@ -80,6 +80,7 @@ def _elisp_proto_aspect_impl(target, ctx):
         ],
         load_path = load_path,
         data = ctx.rule.files.data,
+        runfiles_targets = ctx.rule.attr.deps + ctx.rule.attr.data,
         tags = ctx.rule.attr.tags,
         fatal_warnings = True,
     )
@@ -89,6 +90,7 @@ def _elisp_proto_aspect_impl(target, ctx):
         deps = [(DefaultInfo(runfiles = ctx.runfiles(ctx.rule.files.data)), elisp_info)],
         load_path = bundle_load_path,
         data = ctx.rule.files.data,
+        runfiles_targets = ctx.rule.attr.deps + ctx.rule.attr.data,
         tags = ctx.rule.attr.tags,
         fatal_warnings = True,
     )

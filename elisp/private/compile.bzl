@@ -42,7 +42,7 @@ compile cleanly and that you don’t control.""",
     ),
 }
 
-def compile(ctx, *, srcs, deps, load_path, data, tags, fatal_warnings):
+def compile(ctx, *, srcs, deps, load_path, data, runfiles_targets, tags, fatal_warnings):
     """Byte-compiles Emacs Lisp source files.
 
     Args:
@@ -54,6 +54,8 @@ def compile(ctx, *, srcs, deps, load_path, data, tags, fatal_warnings):
       load_path (list of strings): additional load path directories, relative
           to the current package
       data (list of Files): data files to be made available at runtime
+      runfiles_targets (list of Target objects): targets from which to collect
+          additional runfiles
       tags (list of strings): list of rule tags to write into the manifest
       fatal_warnings (bool): whether compilation warnings should be treated as
           errors
@@ -230,7 +232,10 @@ def compile(ctx, *, srcs, deps, load_path, data, tags, fatal_warnings):
     return (
         DefaultInfo(
             files = depset(direct = outs),
-            runfiles = ctx.runfiles(transitive_files = transitive_data),
+            runfiles = ctx.runfiles(transitive_files = transitive_data).merge_all([
+                d[DefaultInfo].default_runfiles
+                for d in runfiles_targets
+            ]),
         ),
         EmacsLispInfo(
             source_files = srcs,

@@ -46,6 +46,7 @@ visibility([
     "//tests/proto",
     "//tests/proto/integration",
     "//tests/runfiles",
+    "//tests/runfiles/addlicense",
     "//tests/tools",
 ])
 
