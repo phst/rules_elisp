@@ -469,7 +469,6 @@ cc_library(
     linkstatic = True,
     local_defines = DEFINES,
     visibility = ["//tests/tools:__pkg__"],
-    deps = ["@abseil-cpp//absl/meta:type_traits"],
 )
 
 cc_library(

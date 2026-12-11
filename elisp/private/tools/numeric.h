@@ -20,8 +20,6 @@
 #include <optional>
 #include <type_traits>
 
-#include "absl/meta/type_traits.h"
-
 namespace rules_elisp {
 
 template <typename R, typename T>
