@@ -31,6 +31,7 @@
 (defvar @flag/testäα𝐴.txt)
 (defvar @flag/testäα𝐴🐈\'.txt)
 (defvar @flag///tests/runfiles/addlicense)
+(defvar @flag/@buildifier)
 
 (while command-line-args-left
   (pcase (pop command-line-args-left)
@@ -180,6 +181,27 @@ context."
             (unless (eql 0 status)
               (message "Output:\n%s" (buffer-string))
               (ert-fail (format "Exit status %S" status)))))))))
+
+(ert-deftest elisp/runfiles/runfiles-test/buildifier ()
+  "Verify that we can run Buildifier as a runfile.
+This is interesting because the Buildifier program indirectly requires
+other runfiles, so this test verifies that they are merged correctly."
+  ;; This test doesn’t work on Windows due to
+  ;; https://github.com/keith/buildifier-prebuilt/issues/184.
+  ;; TODO: Remove the next form once
+  ;; https://github.com/keith/buildifier-prebuilt/issues/184 is fixed.
+  (skip-when (eq system-type 'windows-nt))
+  (let* ((virtual @flag/@buildifier)
+         (real (elisp/runfiles/rlocation virtual))
+         (env (elisp/runfiles/env-vars))
+         (process-environment (append env process-environment)))
+    (ert-info ((format "%S → %S" virtual real) :prefix "Buildifier: ")
+      (ert-info ((prin1-to-string env) :prefix "Runfiles environment: ")
+        (ert-with-test-buffer (:name "Output")
+          (let ((status (process-file real nil t nil "--version")))
+            (unless (eql 0 status)
+              (message "Output:\n%s" (buffer-string))
+              (ert-fail (format "Buildifier status %S" status)))))))))
 
 ;; Local Variables:
 ;; read-symbol-shorthands: (("@" . "tests/runfiles/runfiles-test--"))
