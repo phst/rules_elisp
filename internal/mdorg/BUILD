@@ -27,9 +27,6 @@ licenses(["notice"])
 go_library(
     name = "mdorg",
     srcs = ["renderer.go"],
-    # FIXME: Reenable layering check once
-    # https://github.com/bazel-contrib/rules_go/issues/4715 is fixed.
-    features = ["-layering_check"],
     importpath = "github.com/phst/rules_elisp/internal/mdorg",
     visibility = ["//internal/stardoc:__pkg__"],
     deps = [
@@ -50,9 +47,6 @@ go_test(
         "testdata/input.md",
         "testdata/output.org",
     ],
-    # FIXME: Reenable layering check once
-    # https://github.com/bazel-contrib/rules_go/issues/4715 is fixed.
-    features = ["-layering_check"],
     deps = [
         ":mdorg",
         "@com_github_google_go_cmp//cmp",
