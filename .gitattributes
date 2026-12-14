@@ -29,6 +29,10 @@ REPO.bazel                      text eol=lf
 # Don’t mess with coverage test data.
 /tests/integration/coverage.dat text eol=lf
 
+# Keep Unix line endings in go.sum;
+# cf. https://github.com/bazel-contrib/bazel-gazelle/pull/2532.
+go.sum                          text eol=lf
+
 # Local Variables:
 # tab-stop-list: (32)
 # End:
