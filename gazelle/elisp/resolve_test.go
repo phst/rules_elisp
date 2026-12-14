@@ -30,8 +30,9 @@ import (
 )
 
 func TestResolve(t *testing.T) {
+	resolver := new(resolve.Configurer)
 	lang := elisp.NewLanguage()
-	cfg := testtools.NewTestConfig(t, []config.Configurer{new(resolve.Configurer)}, []language.Language{lang}, nil)
+	cfg := testtools.NewTestConfig(t, []config.Configurer{resolver}, []language.Language{lang}, nil)
 	build, err := rule.LoadData("pkg/BUILD", "pkg", []byte(`
 elisp_library(
     name = "lib",
@@ -45,6 +46,7 @@ elisp_library(
 	if len(build.Rules) != 1 {
 		t.Fatalf("got %d rules, want one", len(build.Rules))
 	}
+	resolver.Configure(cfg, "", build)
 	ix := resolve.NewRuleIndex(func(*rule.Rule, string) resolve.Resolver { return lang })
 	ix.AddRule(cfg, build.Rules[0], build)
 	ix.Finish()
