@@ -15,7 +15,7 @@
 matrix:
   platform:
     - debian13
-    - ubuntu2204
+    - ubuntu2604
     - macos_arm64
     - windows
   bazel:
