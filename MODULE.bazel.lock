@@ -596,7 +596,7 @@
         {
           "importpath": "github.com/yuin/goldmark/v2",
           "sha256": "e18ffb1f09e716c621483dfaa185a521786af5d85f6914860304aae61ba3b4d5",
-          "version": "v2.1.17"
+          "version": "v2.2.0"
         },
         {
           "importpath": "golang.org/x/text",
