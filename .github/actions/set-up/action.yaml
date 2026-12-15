@@ -65,7 +65,7 @@ runs:
                  '')
           }}
         # Use disk cache to speed up runs.
-        disk-cache: ${{inputs.cc}}
+        disk-cache: true
         repository-cache: true
     - id: msys2
       name: Install MSYS2
