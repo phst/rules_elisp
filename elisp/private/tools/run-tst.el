@@ -40,8 +40,7 @@
 (require 'subr-x)
 (require 'xml)
 
-
-;;;; Message formatting:
+;;;; Message formatting
 
 (defun @failure-message (name result)
   "Return a failure message for the RESULT of a failing test.
@@ -130,8 +129,7 @@ be determined, return nil."
                     (@file-display-name file directory)
                     (line-number-at-pos))))))))
 
-
-;;;; XML report generation:
+;;;; XML report generation
 
 (defun @write-report (file start-time tests stats failure-messages)
   "Write XML report to FILE.
@@ -267,8 +265,7 @@ Return SYMBOL."
          (format (if (< c #x10000) "\\u%04X" "\\U%08X") c)))
      string :fixedcase :literal)))
 
-
-;;;; Coverage support:
+;;;; Coverage support
 
 (defun @load-instrument (fullname file)
   "Load and instrument the Emacs Lisp file FULLNAME.
@@ -849,8 +846,7 @@ Lisp source file that has been instrumented with Edebug using
   (let ((case-fold-search nil))
     (replace-regexp-in-string (rx (not (any alnum blank punct))) "?" string)))
 
-
-;;;; Environment variable utilities:
+;;;; Environment variable utilities
 
 (defun @getenv (name)
   "Return the value of the environment variable NAME.
@@ -873,8 +869,7 @@ assume the file name always refers to a local file, and quote it."
     ;; ‘default-directory’.
     (@expand-and-quote value)))
 
-
-;;;; File utilities:
+;;;; File utilities
 
 (defun @expand-and-quote (filename)
   "Make FILENAME absolute, and quote the result."
@@ -937,8 +932,7 @@ exact copies as equal."
                                                      buffer-2 nil nil)
                           0)))))))))
 
-
-;;; Main code:
+;;;; Main code
 
 (unless noninteractive
   (error "This file works only in batch mode"))

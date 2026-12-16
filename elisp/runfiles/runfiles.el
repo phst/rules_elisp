@@ -28,8 +28,7 @@
 (require 'radix-tree)
 (require 'subr-x)
 
-
-;;;; Main interface:
+;;;; Main interface
 
 (cl-defstruct (elisp/runfiles/runfiles
                (:conc-name @runfiles-)
@@ -201,8 +200,7 @@ signal an error of type ‘elisp/runfiles/remote’."
          (not (string-match-p (rx "//") string))
          (not (string-prefix-p "\\" string)))))
 
-
-;;;; Error symbols:
+;;;; Error symbols
 
 ;; We derive them from ‘file-error’, which represents a generic I/O error.
 (define-error 'elisp/runfiles/not-found "Runfiles not found" 'file-missing)
@@ -212,8 +210,7 @@ signal an error of type ‘elisp/runfiles/remote’."
 (define-error 'elisp/runfiles/remote "Remote runfiles manifest or directory")
 (define-error 'elisp/runfiles/invalid-name "Invalid runfile name")
 
-
-;;;; File name handler:
+;;;; File name handler
 
 (defun elisp/runfiles/install-handler ()
   "Install the file name handler ‘elisp/runfiles/file-handler’.
@@ -517,8 +514,7 @@ If FILENAME doesn’t start with \"/bazel-runfile:\", return it unchanged."
      (elisp/runfiles/rlocation name))
     (other other)))
 
-
-;;;; Implementations of the ‘elisp/runfiles/runfiles’ type:
+;;;; Implementations of the ‘elisp/runfiles/runfiles’ type
 
 (cl-defstruct (@manifest
                (:constructor nil)
@@ -641,7 +637,6 @@ RUNFILES is a runfiles object, and REMOTE is the remote host identifier."
             ;; can pick up RUNFILES_DIR.
             (concat "JAVA_RUNFILES=" directory)))))
 
-
 ;;;; Repository mappings
 
 (cl-defstruct (@repo-mapping
