@@ -118,7 +118,7 @@ check-extra:
 	$(GIT) grep -I -r -E -l -z -e '^#!/' -- ':^*.ps1' | \
 	  xargs -t -r -0 -- $(SHELLCHECK) $(SHELLCHECKFLAGS) --
         # Find files without license headers.
-	$(ADDLICENSE) --check \
+	$(ADDLICENSE) --check --ignore='.dir-locals.el'  \
 	  --ignore='index.html' --ignore='coverage-report/**' -- .
         # Attempt to create a Go module archive; see
         # https://go.dev/ref/mod#zip-files.  This detects issues that prevent
