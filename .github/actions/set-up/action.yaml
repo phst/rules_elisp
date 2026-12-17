@@ -65,6 +65,8 @@ runs:
                  '')
           }}
         # Use disk cache to speed up runs.
+        cache-save: >-
+          ${{github.event_name == 'push' && github.ref == 'refs/heads/master'}}
         disk-cache: true
         repository-cache: true
     - id: msys2
