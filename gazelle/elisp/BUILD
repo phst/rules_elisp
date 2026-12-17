@@ -41,10 +41,7 @@ go_library(
     ],
     embedsrcs = ["builtin_features.json"],
     importpath = "github.com/phst/rules_elisp/gazelle/elisp",
-    visibility = [
-        "//dev:__pkg__",
-        "//gazelle:__pkg__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "@gazelle//config",
         "@gazelle//label",
