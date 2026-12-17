@@ -33,6 +33,8 @@ elisp.http_archive(
 )
 use_repo(elisp, "dash")
 
+bazel_dep(name = "gazelle", version = "0.55.0")
+
 # Needed for building with Clang-CL on Windows.
 bazel_dep(name = "rules_cc", version = "0.2.28", dev_dependency = True)
 
