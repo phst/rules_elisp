@@ -36,7 +36,10 @@ elisp_library(
     name = "lib_4",
     srcs = ["lib-4.el"],
     visibility = ["@rules_elisp//examples:__pkg__"],
-    deps = ["@dash"],
+    deps = [
+        # FIXME: The keep pragma shouldn’t be needed
+        "@dash",  # keep
+    ],
 )
 
 elisp_test(
