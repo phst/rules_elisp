@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+load("@gazelle//:def.bzl", "DEFAULT_LANGUAGES", "gazelle", "gazelle_binary", "gazelle_test")
 load("@rules_elisp//elisp:elisp_library.bzl", "elisp_library")
 load("@rules_elisp//elisp:elisp_test.bzl", "elisp_test")
 
@@ -36,10 +37,7 @@ elisp_library(
     name = "lib_4",
     srcs = ["lib-4.el"],
     visibility = ["@rules_elisp//examples:__pkg__"],
-    deps = [
-        # FIXME: The keep pragma shouldn’t be needed
-        "@dash",  # keep
-    ],
+    deps = ["@dash"],
 )
 
 elisp_test(
@@ -48,3 +46,22 @@ elisp_test(
     srcs = ["lib-4-test.el"],
     deps = [":lib_4"],
 )
+
+gazelle(
+    name = "gazelle",
+    gazelle = ":gazelle_binary",
+)
+
+gazelle_test(
+    name = "gazelle_test",
+    gazelle = ":gazelle_binary",
+    workspace = "//:MODULE.bazel",
+)
+
+gazelle_binary(
+    name = "gazelle_binary",
+    testonly = False,  # required for ‘gazelle’ rule to work
+    languages = DEFAULT_LANGUAGES + ["@rules_elisp//gazelle/elisp"],
+)
+
+# gazelle:resolve elisp dash @dash
