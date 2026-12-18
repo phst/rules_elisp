@@ -30,7 +30,6 @@ go_library(
     srcs = ["runfileflag.go"],
     importpath = "github.com/phst/rules_elisp/internal/testutil",
     visibility = [
-        "//gazelle/elisp:__pkg__",
         "//tests/integration:__pkg__",
         "//tests/proto/integration:__pkg__",
         "//tests/tools:__pkg__",
