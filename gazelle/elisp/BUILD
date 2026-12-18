@@ -29,6 +29,7 @@ go_library(
     name = "elisp",
     srcs = [
         "builtin.go",
+        "config.go",
         "extension.go",
         "feature.go",
         "generate.go",
@@ -42,15 +43,12 @@ go_library(
     importpath = "github.com/phst/rules_elisp/gazelle/elisp",
     visibility = ["//visibility:public"],
     deps = [
-        "@gazelle//config",
-        "@gazelle//label",
-        "@gazelle//language",
-        "@gazelle//pathtools",
-        "@gazelle//repo",
-        "@gazelle//resolve",
-        "@gazelle//rule",
-        "@gazelle//v2/compat",
+        "@gazelle//v2/config",
+        "@gazelle//v2/label",
         "@gazelle//v2/language",
+        "@gazelle//v2/pathtools",
+        "@gazelle//v2/resolve",
+        "@gazelle//v2/rule",
     ],
 )
 

@@ -16,6 +16,7 @@ package elisp_test
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/bazel-contrib/bazel-gazelle/v2/config"
@@ -91,9 +92,10 @@ func TestGenerate(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		pkg   string
-		files []string
-		want  language.GenerateResult
+		pkg     string
+		files   []string
+		want    language.GenerateResult
+		wantErr string
 	}{
 		{
 			pkg:   "",
@@ -114,6 +116,7 @@ func TestGenerate(t *testing.T) {
 					elisp.Imports{},
 				},
 			},
+			wantErr: "nonexisting.el",
 		},
 		{
 			pkg:   "subdir",
@@ -144,11 +147,18 @@ func TestGenerate(t *testing.T) {
 				RegularFiles: tc.files,
 			}
 			got, err := lang.Generate(t.Context(), args)
-			if err != nil {
-				t.Fatal(err)
-			}
 			if diff := cmp.Diff(got, tc.want, cmp.Transformer("", transformRule)); diff != "" {
 				t.Error("-got +want:\n", diff)
+			}
+			switch {
+			case (err == nil) == (tc.wantErr == ""):
+				// ok
+			case err == nil && tc.wantErr != "":
+				t.Errorf("got no error, want %q", tc.wantErr)
+			case err != nil && tc.wantErr == "":
+				t.Errorf("got error %q", err)
+			case !strings.Contains(err.Error(), tc.wantErr):
+				t.Errorf("got error %q, want %q", err, tc.wantErr)
 			}
 		})
 	}

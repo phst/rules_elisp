@@ -1,4 +1,4 @@
-// Copyright 2021, 2022, 2025 Google LLC
+// Copyright 2021, 2022, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
 
 package elisp
 
-import "github.com/bazelbuild/bazel-gazelle/resolve"
+import "github.com/bazel-contrib/bazel-gazelle/v2/resolve"
 
 // Feature names an Emacs Lisp feature.  See
 // https://www.gnu.org/software/emacs/manual/html_node/elisp/Named-Features.html.

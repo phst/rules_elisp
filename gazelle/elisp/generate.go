@@ -1,4 +1,4 @@
-// Copyright 2022, 2023, 2025 Google LLC
+// Copyright 2022, 2023, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,9 +15,10 @@
 package elisp
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"io/fs"
-	"log"
 	"maps"
 	"os"
 	"regexp"
@@ -25,25 +26,30 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/bazelbuild/bazel-gazelle/label"
-	"github.com/bazelbuild/bazel-gazelle/language"
-	"github.com/bazelbuild/bazel-gazelle/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/label"
+	"github.com/bazel-contrib/bazel-gazelle/v2/language"
+	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
 )
 
-// GenerateRules implements [language.Language.GenerateRules].  It generates
+var _ language.Generator = elisp{}
+
+// Generate implements [language.Generator.Generate].  It generates
 // elisp_library, elisp_proto_library, or elisp_test rules, one per source file.
 // It adds the features required by each file to the
 // [language.GenerateResult.Imports] slice as [Imports] structures.
-func (elisp) GenerateRules(args language.GenerateArgs) language.GenerateResult {
+func (elisp) Generate(ctx context.Context, args language.GenerateArgs) (language.GenerateResult, error) {
 	fsys := os.DirFS(args.Dir)
 	pkg := bazelPackage(args.Rel)
-	ext := getExtension(args.Config)
+	var errs []error
+	ext, err := getExtension(args.Config)
+	errs = append(errs, err)
 	var res language.GenerateResult
 	for _, file := range args.RegularFiles {
 		// We generate exactly one rule per file.  This should work fine
 		// unless there are dependency cycles which cannot be resolved
 		// at compile time.
-		r, i := generateRule(fsys, pkg, file, ext)
+		r, i, err := generateRule(fsys, pkg, file, ext)
+		errs = append(errs, err)
 		if r == nil {
 			continue
 		}
@@ -51,7 +57,7 @@ func (elisp) GenerateRules(args language.GenerateArgs) language.GenerateResult {
 		res.Imports = append(res.Imports, i)
 	}
 	sort.Stable(byName(res)) // make output deterministic
-	return res
+	return res, errors.Join(errs...)
 }
 
 // generateRule generates a rule for a single Emacs Lisp or protocol buffer
@@ -60,32 +66,31 @@ func (elisp) GenerateRules(args language.GenerateArgs) language.GenerateResult {
 // string for the root package), and file names the source file within the
 // package.  Return nil if file doesn’t name an Emacs Lisp or protocol buffer
 // definition file or on any error.
-func generateRule(fsys fs.FS, pkg bazelPackage, file string, ext *extension) (*rule.Rule, Imports) {
+func generateRule(fsys fs.FS, pkg bazelPackage, file string, ext *extension) (*rule.Rule, Imports, error) {
 	if file == ".dir-locals.el" {
 		// Never generate a rule for .dir-locals.el, as it can’t be
 		// compiled.
-		return nil, Imports{}
+		return nil, Imports{}, nil
 	}
 	if stem, ok := strings.CutSuffix(file, ".proto"); ok && stem != "" && ext.generateProto {
 		r := rule.NewRule("elisp_proto_library", stem+"_elisp_proto")
 		r.SetAttr("deps", []string{":" + stem + "_proto"})
-		return r, Imports{}
+		return r, Imports{}, nil
 	}
 	if stem, ok := strings.CutSuffix(file, ".org"); ok && stem != "" {
 		r := rule.NewRule("elisp_manual", stem)
 		r.SetAttr("src", file)
 		r.SetAttr("out", stem+".texi")
-		return r, Imports{}
+		return r, Imports{}, nil
 	}
 	src := srcFile(label.New("", string(pkg), file))
 	if !src.valid() {
 		// Probably not an Emacs Lisp file.  Don’t print an error.
-		return nil, Imports{}
+		return nil, Imports{}, nil
 	}
 	b, err := fs.ReadFile(fsys, file)
 	if err != nil {
-		log.Printf("unreadable source file %s: %s", file, err)
-		return nil, Imports{}
+		return nil, Imports{}, fmt.Errorf("unreadable source file %s: %s", file, err)
 	}
 	// We assume that most files are libraries and only assume a test file
 	// if the filename makes that likely.  We allow the user to overwrite
@@ -120,12 +125,12 @@ func generateRule(fsys fs.FS, pkg bazelPackage, file string, ext *extension) (*r
 		}
 		requires[feat] = struct{}{}
 	}
-	return r, Imports{slices.Sorted(maps.Keys(requires))}
+	return r, Imports{slices.Sorted(maps.Keys(requires))}, nil
 }
 
 // Imports documents which features an Emacs Lisp file requires.  The
-// implementation of [language.Language.GenerateRules] returned by [NewLanguage]
-// uses this type for [language.GenerateResult.Imports].
+// implementation of [language.Generator.Generate] returned by [NewV2] uses this
+// type for [language.GenerateResult.Imports].
 type Imports struct {
 	Requires []Feature
 }
