@@ -1,4 +1,4 @@
-// Copyright 2021, 2022, 2025 Google LLC
+// Copyright 2021, 2022, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,49 +15,58 @@
 package elisp
 
 import (
-	"log"
+	"context"
+	"errors"
+	"fmt"
 	"path"
 	"strings"
 
-	"github.com/bazelbuild/bazel-gazelle/config"
-	"github.com/bazelbuild/bazel-gazelle/label"
-	"github.com/bazelbuild/bazel-gazelle/pathtools"
-	"github.com/bazelbuild/bazel-gazelle/resolve"
-	"github.com/bazelbuild/bazel-gazelle/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/label"
+	"github.com/bazel-contrib/bazel-gazelle/v2/pathtools"
+	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
+	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
 )
 
-// Imports implements [resolve.Resolver.Imports].  For an elisp_library rule, it
+var _ resolve.Indexer = elisp{}
+
+// Imports implements [resolve.Indexer.Imports].  For an elisp_library rule, it
 // returns the features that the source files likely provide.  It doesn’t
 // actually parse the source files.
-func (elisp) Imports(c *config.Config, r *rule.Rule, f *rule.File) []resolve.ImportSpec {
-	pkg := bazelPackage(f.Pkg)
+func (elisp) Imports(ctx context.Context, args resolve.ImportsArgs) (resolve.ImportsResult, error) {
+	pkg := bazelPackage(args.File.Pkg)
 	var provides []Feature
-	switch r.Kind() {
+	var err error
+	var r resolve.ImportsResult
+	r.NotImportable = true
+	switch args.Rule.Kind() {
 	case "elisp_library":
-		provides = libraryProvides(pkg, r)
+		r.NotImportable = false
+		provides, err = libraryProvides(pkg, args.Rule)
 	case "elisp_proto_library":
-		provides = protoProvides(pkg, r)
+		r.NotImportable = false
+		provides = protoProvides(pkg, args.Rule)
 	case "elisp_binary", "elisp_test", "elisp_manual":
 		// Never provide any feature.
 	default:
 		// Don’t touch rules we don’t know about.
-		return nil
+		return r, err
 	}
-	imports := []resolve.ImportSpec{} // never nil
+	r.Imports = []resolve.ImportSpec{} // never nil
 	for _, p := range provides {
-		imports = append(imports, p.importSpec())
+		r.Imports = append(r.Imports, p.importSpec())
 	}
-	return imports
+	return r, err
 }
 
-func libraryProvides(pkg bazelPackage, r *rule.Rule) []Feature {
+func libraryProvides(pkg bazelPackage, r *rule.Rule) ([]Feature, error) {
 	srcs := r.AttrStrings("srcs")
 	load := loadPathFromAttr(r.AttrStrings("load_path"), pkg)
 	var provides []Feature
+	var errs []error
 	for _, src := range srcs {
 		lbl, err := label.Parse(src)
 		if err != nil {
-			log.Printf("invalid source filename %q: %s", src, err)
+			errs = append(errs, fmt.Errorf("invalid source filename %q: %s", src, err))
 			continue
 		}
 		src := srcFile(lbl.Abs("", string(pkg)))
@@ -67,7 +76,7 @@ func libraryProvides(pkg bazelPackage, r *rule.Rule) []Feature {
 		feat := potentialProvides(src, load)
 		provides = append(provides, feat...)
 	}
-	return provides
+	return provides, errors.Join(errs...)
 }
 
 // potentialProvides returns the features that the file might provide, assuming

@@ -1,4 +1,4 @@
-// Copyright 2025 Philipp Stephani
+// Copyright 2025, 2026 Philipp Stephani
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,17 +15,17 @@
 package elisp
 
 import (
-	"log"
+	"fmt"
 
-	"github.com/bazelbuild/bazel-gazelle/config"
+	"github.com/bazel-contrib/bazel-gazelle/v2/config"
 )
 
 type extension struct {
 	generateProto bool
 }
 
-func initExtension(c *config.Config) *extension {
-	ext := getExtension(c)
+func initExtension(c *config.Config) (*extension, error) {
+	ext, err := getExtension(c)
 	if ext == nil {
 		ext = &extension{
 			generateProto: true,
@@ -33,18 +33,17 @@ func initExtension(c *config.Config) *extension {
 	}
 	ext = ext.clone()
 	c.Exts["elisp"] = ext
-	return ext
+	return ext, err
 }
 
-func getExtension(c *config.Config) *extension {
+func getExtension(c *config.Config) (*extension, error) {
 	switch ext := c.Exts["elisp"].(type) {
 	case nil:
-		return nil
+		return nil, nil
 	case *extension:
-		return ext
+		return ext, nil
 	default:
-		log.Printf("invalid extension of type %T in configuration", ext)
-		return nil
+		return nil, fmt.Errorf("invalid extension of type %T in configuration", ext)
 	}
 }
 

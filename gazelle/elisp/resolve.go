@@ -16,68 +16,75 @@ package elisp
 
 import (
 	"cmp"
-	"log"
+	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"sort"
 	"strings"
 
-	"github.com/bazelbuild/bazel-gazelle/config"
-	"github.com/bazelbuild/bazel-gazelle/label"
-	"github.com/bazelbuild/bazel-gazelle/repo"
-	"github.com/bazelbuild/bazel-gazelle/resolve"
-	"github.com/bazelbuild/bazel-gazelle/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/config"
+	"github.com/bazel-contrib/bazel-gazelle/v2/label"
+	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
 )
 
+var _ resolve.Resolver = elisp{}
+
 // Resolve implements [resolve.Resolver.Resolve].  It adds a deps attribute to
-// the given rule.  imports should be an [Imports] object, and ix should contain
-// mappings for the features in imports.
-func (elisp) Resolve(
-	c *config.Config, ix *resolve.RuleIndex, rc *repo.RemoteCache,
-	r *rule.Rule, imports any, from label.Label,
-) {
-	if r.Kind() == "elisp_proto_library" {
-		return
+// args.Rule.  args.Imports should be an [Imports] object, and args.Index should
+// contain mappings for the features in args.Imports.
+func (elisp) Resolve(ctx context.Context, args resolve.ResolveArgs) error {
+	if args.Rule.Kind() == "elisp_proto_library" {
+		return nil
 	}
-	imp, ok := imports.(Imports)
+	imp, ok := args.Imports.(Imports)
 	if !ok {
-		return
+		return nil
 	}
 	var deps []string
+	var errs []error
 	for _, feat := range imp.Requires {
-		lbl := resolveFeature(c, ix, from, feat)
+		lbl, err := resolveFeature(ctx, args.Config, args.Index, args.From, feat)
+		errs = append(errs, err)
 		if lbl == label.NoLabel {
-			log.Printf("%s: no rule for required feature %s found", from, feat)
+			errs = append(errs, fmt.Errorf("%s: no rule for required feature %s found", args.From, feat))
 			continue
 		}
 		// Make the label relative to the current package if possible.
-		lbl.Repo = cmp.Or(lbl.Repo, from.Repo)
-		lbl = lbl.Rel(from.Repo, from.Pkg)
+		lbl.Repo = cmp.Or(lbl.Repo, args.From.Repo)
+		lbl = lbl.Rel(args.From.Repo, args.From.Pkg)
 		deps = append(deps, lbl.String())
 	}
 	if len(deps) > 0 {
 		sort.Strings(deps)
-		r.SetAttr("deps", deps)
+		args.Rule.SetAttr("deps", deps)
 	} else {
-		r.DelAttr("deps")
+		args.Rule.DelAttr("deps")
 	}
+	return errors.Join(errs...)
 }
 
-func resolveFeature(c *config.Config, ix *resolve.RuleIndex, from label.Label, feat Feature) label.Label {
+func resolveFeature(ctx context.Context, c *config.Config, ix *resolve.RuleIndex, from label.Label, feat Feature) (label.Label, error) {
 	spec := feat.importSpec()
 	if lbl, ok := resolve.FindRuleWithOverride(c, spec, "elisp"); ok && lbl != label.NoLabel {
-		return lbl
+		return lbl, nil
 	}
 
-	res := ix.FindRulesByImportWithConfig(c, spec, "elisp")
+	var errs []error
+
+	res, err := ix.Find(ctx, c, spec, "elisp")
+	if err != nil {
+		return label.NoLabel, err
+	}
 	res = slices.DeleteFunc(res, func(r resolve.FindResult) bool {
 		s := r.IsSelfImport(from)
 		if s {
-			log.Printf("%s: ignoring self-import %s", from, r.Label)
+			errs = append(errs, fmt.Errorf("%s: ignoring self-import %s", from, r.Label))
 		}
 		return s
 	})
 	if len(res) == 0 {
-		return label.NoLabel
+		return label.NoLabel, errors.Join(errs...)
 	}
 	if len(res) > 1 {
 		var s []string
@@ -85,12 +92,12 @@ func resolveFeature(c *config.Config, ix *resolve.RuleIndex, from label.Label, f
 			s = append(s, r.Label.String())
 		}
 		sort.Strings(s)
-		log.Printf("%s: multiple rules for required feature %s found: %s", from, feat, strings.Join(s, ", "))
+		errs = append(errs, fmt.Errorf("%s: multiple rules for required feature %s found: %s", from, feat, strings.Join(s, ", ")))
 	}
 	closest := slices.MinFunc(res, func(a, b resolve.FindResult) int {
 		return cmp.Compare(distance(a.Label, from), distance(b.Label, from))
 	})
-	return closest.Label
+	return closest.Label, errors.Join(errs...)
 }
 
 func distance(a, b label.Label) int {
