@@ -27,12 +27,7 @@ filegroup(
     name = "testdata",
     testonly = True,
     data = glob(["**"]),
-    visibility = ["//gazelle/elisp:__pkg__"],
-)
-
-exports_files(
-    ["BUILD"],
-    visibility = ["//gazelle/elisp:__pkg__"],
+    visibility = ["//gazelle:__pkg__"],
 )
 
 # gazelle:exclude update

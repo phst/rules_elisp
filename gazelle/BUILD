@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("@gazelle//:def.bzl", "gazelle", "gazelle_binary")
+load("@gazelle//:def.bzl", "gazelle", "gazelle_binary", "gazelle_generation_test")
 load("//private:package_features.bzl", "PACKAGE_FEATURES")
 
 package(
@@ -26,10 +26,18 @@ licenses(["notice"])
 gazelle(
     name = "gazelle",
     gazelle = ":binary",
-    visibility = ["//gazelle/elisp:__pkg__"],
 )
 
 gazelle_binary(
     name = "binary",
     languages = ["//gazelle/elisp"],
+)
+
+gazelle_generation_test(
+    name = "integration_test",
+    # Set GOCOVERDIR to avoid a warning message if coverage is enabled.
+    # FIXME: File bug against rules_go about this issue.
+    env = {"GOCOVERDIR": "/tmp"},
+    gazelle_binary = ":binary",
+    test_data = ["//gazelle/testdata"],
 )
