@@ -54,6 +54,8 @@ gazelle(
 
 gazelle_test(
     name = "gazelle_test",
+    size = "medium",
+    timeout = "short",
     gazelle = ":gazelle_binary",
     workspace = "//:MODULE.bazel",
 )

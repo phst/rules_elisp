@@ -35,6 +35,8 @@ gazelle_binary(
 
 gazelle_generation_test(
     name = "integration_test",
+    size = "medium",
+    timeout = "short",
     # Set GOCOVERDIR to avoid a warning message if coverage is enabled.
     # FIXME: File bug against rules_go about this issue.
     env = {"GOCOVERDIR": "/tmp"},
