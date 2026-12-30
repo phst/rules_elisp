@@ -20,6 +20,7 @@ import (
 	"testing"
 
 	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
+	"github.com/bazel-contrib/bazel-gazelle/v2/config"
 	"github.com/bazel-contrib/bazel-gazelle/v2/language"
 	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
 	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
@@ -31,7 +32,15 @@ import (
 
 func TestImports(t *testing.T) {
 	lang := compat.LanguageV2(elisp.NewLanguage())
-	config := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
+	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
+	args := config.ConfigureArgs{
+		Config: cfg,
+		Rel:    "",
+		File:   nil,
+	}
+	if err := lang.Configure(t.Context(), args); err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
 		desc, pkg, build string
 		want             resolve.ImportsResult
@@ -146,7 +155,7 @@ func TestImports(t *testing.T) {
 			}
 			r := f.Rules[0]
 			args := resolve.ImportsArgs{
-				Config: config,
+				Config: cfg,
 				Rule:   r,
 				File:   f,
 			}
