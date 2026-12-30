@@ -54,8 +54,7 @@ go_library(
 
 go_test(
     name = "elisp_test",
-    size = "medium",
-    timeout = "short",
+    size = "small",
     srcs = [
         "generate_test.go",
         "imports_test.go",
