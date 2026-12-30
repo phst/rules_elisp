@@ -18,7 +18,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
 	"github.com/bazel-contrib/bazel-gazelle/v2/config"
 	"github.com/bazel-contrib/bazel-gazelle/v2/language"
 	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
@@ -75,7 +74,12 @@ func TestGenerate(t *testing.T) {
 	})
 	t.Cleanup(cleanup)
 
-	lang := compat.LanguageV2(elisp.NewLanguage())
+	type generatorLang interface {
+		language.Language
+		config.Configurer
+		language.Generator
+	}
+	lang := elisp.NewV2().(generatorLang)
 	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
 	args := config.ConfigureArgs{
 		Config: cfg,

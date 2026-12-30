@@ -17,7 +17,6 @@ package elisp_test
 import (
 	"testing"
 
-	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
 	"github.com/bazel-contrib/bazel-gazelle/v2/config"
 	"github.com/bazel-contrib/bazel-gazelle/v2/label"
 	"github.com/bazel-contrib/bazel-gazelle/v2/language"
@@ -32,7 +31,13 @@ import (
 
 func TestResolve(t *testing.T) {
 	resolver := new(resolve.Configurer)
-	lang := compat.LanguageV2(elisp.NewLanguage())
+	type resolverLang interface {
+		language.Language
+		config.Configurer
+		resolve.Resolver
+		resolve.Indexer
+	}
+	lang := elisp.NewV2().(resolverLang)
 	cfg := testtools.NewTestConfig(t, []config.Configurer{resolver}, []language.Language{lang}, nil)
 	build, err := rule.LoadData("pkg/BUILD", "pkg", []byte(`
 elisp_library(
