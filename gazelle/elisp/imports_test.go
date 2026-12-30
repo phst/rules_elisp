@@ -19,7 +19,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
 	"github.com/bazel-contrib/bazel-gazelle/v2/config"
 	"github.com/bazel-contrib/bazel-gazelle/v2/language"
 	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
@@ -31,7 +30,12 @@ import (
 )
 
 func TestImports(t *testing.T) {
-	lang := compat.LanguageV2(elisp.NewLanguage())
+	type indexerLang interface {
+		language.Language
+		config.Configurer
+		resolve.Indexer
+	}
+	lang := elisp.NewV2().(indexerLang)
 	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
 	args := config.ConfigureArgs{
 		Config: cfg,
