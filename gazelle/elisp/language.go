@@ -42,16 +42,11 @@ func NewV2() languagev2.Language {
 	return compat.LanguageV2(elisp{})
 }
 
-// NewLanguage returns a Gazelle language object for Emacs Lisp.  The name of
-// the language is “elisp”.
-//
-// The returned [language.Language] also implements
-// [language.ModuleAwareLanguage].  The [language.Language.GenerateRules] method
-// populates the [language.GenerateResult.Imports] slice with [Imports] objects.
+// NewLanguage always panics.
 //
 // Deprecated: Use [NewV2] instead.
 func NewLanguage() language.Language {
-	return elisp{}
+	panic("use elisp.NewV2 instead")
 }
 
 var _ language.ModuleAwareLanguage = elisp{}
