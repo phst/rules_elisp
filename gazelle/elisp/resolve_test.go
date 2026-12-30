@@ -1,4 +1,4 @@
-// Copyright 2022, 2025 Google LLC
+// Copyright 2022, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,13 +17,14 @@ package elisp_test
 import (
 	"testing"
 
-	"github.com/bazelbuild/bazel-gazelle/config"
-	"github.com/bazelbuild/bazel-gazelle/label"
-	"github.com/bazelbuild/bazel-gazelle/language"
+	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
+	"github.com/bazel-contrib/bazel-gazelle/v2/config"
+	"github.com/bazel-contrib/bazel-gazelle/v2/label"
+	"github.com/bazel-contrib/bazel-gazelle/v2/language"
+	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
+	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/testtools"
 	"github.com/bazelbuild/bazel-gazelle/repo"
-	"github.com/bazelbuild/bazel-gazelle/resolve"
-	"github.com/bazelbuild/bazel-gazelle/rule"
-	"github.com/bazelbuild/bazel-gazelle/testtools"
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/phst/rules_elisp/gazelle/elisp"
@@ -31,7 +32,7 @@ import (
 
 func TestResolve(t *testing.T) {
 	resolver := new(resolve.Configurer)
-	lang := elisp.NewLanguage()
+	lang := compat.LanguageV2(elisp.NewLanguage())
 	cfg := testtools.NewTestConfig(t, []config.Configurer{resolver}, []language.Language{lang}, nil)
 	build, err := rule.LoadData("pkg/BUILD", "pkg", []byte(`
 elisp_library(
@@ -46,9 +47,18 @@ elisp_library(
 	if len(build.Rules) != 1 {
 		t.Fatalf("got %d rules, want one", len(build.Rules))
 	}
-	resolver.Configure(cfg, "", build)
-	ix := resolve.NewRuleIndex(func(*rule.Rule, string) resolve.Resolver { return lang })
-	ix.AddRule(cfg, build.Rules[0], build)
+	configArgs := config.ConfigureArgs{
+		Config: cfg,
+		Rel:    "",
+		File:   build,
+	}
+	if err := resolver.Configure(t.Context(), configArgs); err != nil {
+		t.Fatal(err)
+	}
+	ix := resolve.NewRuleIndex(func(*rule.Rule, string) resolve.Indexer { return lang }, nil, nil)
+	if err := ix.AddRule(t.Context(), cfg, build.Rules[0], build); err != nil {
+		t.Fatal(err)
+	}
 	ix.Finish()
 	rc, cleanup := repo.NewRemoteCache(nil)
 	defer cleanup()
@@ -56,7 +66,17 @@ elisp_library(
 	imports := elisp.Imports{Requires: []elisp.Feature{"lib"}}
 	lbl := label.New("", "pkg", "lib_test")
 
-	lang.Resolve(cfg, ix, rc, testRule, imports, lbl)
+	resolveArgs := resolve.ResolveArgs{
+		Config:      cfg,
+		Index:       ix,
+		Rule:        testRule,
+		From:        lbl,
+		RemoteCache: rc,
+		Imports:     imports,
+	}
+	if err := lang.Resolve(t.Context(), resolveArgs); err != nil {
+		t.Error(err)
+	}
 
 	got := testRule.AttrStrings("deps")
 	want := []string{":lib"}
