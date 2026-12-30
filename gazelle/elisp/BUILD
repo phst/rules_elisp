@@ -49,6 +49,8 @@ go_library(
         "@gazelle//repo",
         "@gazelle//resolve",
         "@gazelle//rule",
+        "@gazelle//v2/compat",
+        "@gazelle//v2/language",
     ],
 )
 
