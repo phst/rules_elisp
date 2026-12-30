@@ -29,7 +29,7 @@ import (
 	"github.com/phst/rules_elisp/gazelle/elisp"
 )
 
-func TestGenerateRules(t *testing.T) {
+func TestGenerate(t *testing.T) {
 	dir, cleanup := testtools.CreateFiles(t, []testtools.FileSpec{
 		{
 			Path:    "MODULE.bazel",
