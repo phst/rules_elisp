@@ -24,11 +24,23 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
+	languagev2 "github.com/bazel-contrib/bazel-gazelle/v2/language"
 	"github.com/bazelbuild/bazel-gazelle/config"
 	"github.com/bazelbuild/bazel-gazelle/label"
 	"github.com/bazelbuild/bazel-gazelle/language"
 	"github.com/bazelbuild/bazel-gazelle/rule"
 )
+
+// NewV2 returns a Gazelle language object for Emacs Lisp.  The name of the
+// language is “elisp”.
+//
+// The returned [languagev2.Language] also implements [languagev2.Generator].
+// The [languagev2.Generator.Generate] method populates the
+// [languagev2.GenerateResult.Imports] slice with [Imports] objects.
+func NewV2() languagev2.Language {
+	return compat.LanguageV2(elisp{})
+}
 
 // NewLanguage returns a Gazelle language object for Emacs Lisp.  The name of
 // the language is “elisp”.
@@ -36,6 +48,8 @@ import (
 // The returned [language.Language] also implements
 // [language.ModuleAwareLanguage].  The [language.Language.GenerateRules] method
 // populates the [language.GenerateResult.Imports] slice with [Imports] objects.
+//
+// Deprecated: Use [NewV2] instead.
 func NewLanguage() language.Language {
 	return elisp{}
 }
