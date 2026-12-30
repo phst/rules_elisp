@@ -1,4 +1,4 @@
-// Copyright 2021, 2025 Google LLC
+// Copyright 2021, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,26 +19,31 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bazelbuild/bazel-gazelle/language"
-	"github.com/bazelbuild/bazel-gazelle/resolve"
-	"github.com/bazelbuild/bazel-gazelle/rule"
-	"github.com/bazelbuild/bazel-gazelle/testtools"
+	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
+	"github.com/bazel-contrib/bazel-gazelle/v2/language"
+	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
+	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/testtools"
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/phst/rules_elisp/gazelle/elisp"
 )
 
 func TestImports(t *testing.T) {
-	lang := elisp.NewLanguage()
+	lang := compat.LanguageV2(elisp.NewLanguage())
 	config := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
 	for _, tc := range []struct {
 		desc, pkg, build string
-		want             []resolve.ImportSpec
+		want             resolve.ImportsResult
 	}{
 		{
 			desc:  "unrelated rule kind",
 			build: `cc_library(name = "lib", srcs = ["lib.cc"])`,
-			want:  nil,
+			want: resolve.ImportsResult{
+				Imports:       nil,
+				Embeds:        nil,
+				NotImportable: true,
+			},
 		},
 		{
 			desc: "root package",
@@ -53,12 +58,16 @@ func TestImports(t *testing.T) {
     ],
     load_path = ["subdir", "/other", "/unrelated"],
 )`,
-			want: []resolve.ImportSpec{
-				{Lang: "elisp", Imp: "lib"},
-				{Lang: "elisp", Imp: "subdir/file"},
-				{Lang: "elisp", Imp: "file"},
-				{Lang: "elisp", Imp: "other/qux"},
-				{Lang: "elisp", Imp: "qux"},
+			want: resolve.ImportsResult{
+				Imports: []resolve.ImportSpec{
+					{Lang: "elisp", Imp: "lib"},
+					{Lang: "elisp", Imp: "subdir/file"},
+					{Lang: "elisp", Imp: "file"},
+					{Lang: "elisp", Imp: "other/qux"},
+					{Lang: "elisp", Imp: "qux"},
+				},
+				Embeds:        nil,
+				NotImportable: false,
 			},
 		},
 		{
@@ -74,13 +83,17 @@ func TestImports(t *testing.T) {
     ],
     load_path = [".", "/other", "/unrelated"],
 )`,
-			want: []resolve.ImportSpec{
-				{Lang: "elisp", Imp: "lib/lib"},
-				{Lang: "elisp", Imp: "lib"},
-				{Lang: "elisp", Imp: "lib/subdir/file"},
-				{Lang: "elisp", Imp: "subdir/file"},
-				{Lang: "elisp", Imp: "other/qux"},
-				{Lang: "elisp", Imp: "qux"},
+			want: resolve.ImportsResult{
+				Imports: []resolve.ImportSpec{
+					{Lang: "elisp", Imp: "lib/lib"},
+					{Lang: "elisp", Imp: "lib"},
+					{Lang: "elisp", Imp: "lib/subdir/file"},
+					{Lang: "elisp", Imp: "subdir/file"},
+					{Lang: "elisp", Imp: "other/qux"},
+					{Lang: "elisp", Imp: "qux"},
+				},
+				Embeds:        nil,
+				NotImportable: false,
 			},
 		},
 		{
@@ -90,23 +103,35 @@ func TestImports(t *testing.T) {
     name = "lib",
     srcs = ["lib.el", "subdir/file.el"],
 )`,
-			want: []resolve.ImportSpec{
-				{Lang: "elisp", Imp: "lib/lib"},
-				{Lang: "elisp", Imp: "lib/subdir/file"},
+			want: resolve.ImportsResult{
+				Imports: []resolve.ImportSpec{
+					{Lang: "elisp", Imp: "lib/lib"},
+					{Lang: "elisp", Imp: "lib/subdir/file"},
+				},
+				Embeds:        nil,
+				NotImportable: false,
 			},
 		},
 		{
 			desc:  "no source files",
 			pkg:   "lib",
 			build: `elisp_library(name = "lib", srcs = [])`,
-			want:  []resolve.ImportSpec{},
+			want: resolve.ImportsResult{
+				Imports:       []resolve.ImportSpec{},
+				Embeds:        nil,
+				NotImportable: false,
+			},
 		},
 		{
 			desc:  "protocol buffer library",
 			pkg:   "lib",
 			build: `elisp_proto_library(name = "my_elisp_proto")`,
-			want: []resolve.ImportSpec{
-				{Lang: "elisp", Imp: "lib/my.proto"},
+			want: resolve.ImportsResult{
+				Imports: []resolve.ImportSpec{
+					{Lang: "elisp", Imp: "lib/my.proto"},
+				},
+				Embeds:        nil,
+				NotImportable: false,
 			},
 		},
 	} {
@@ -120,7 +145,15 @@ func TestImports(t *testing.T) {
 				t.Fatalf("got %d rules in BUILD file, want one", n)
 			}
 			r := f.Rules[0]
-			got := lang.Imports(config, r, f)
+			args := resolve.ImportsArgs{
+				Config: config,
+				Rule:   r,
+				File:   f,
+			}
+			got, err := lang.Imports(t.Context(), args)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if diff := cmp.Diff(got, tc.want); diff != "" {
 				t.Error("-got +want:\n", diff)
 			}

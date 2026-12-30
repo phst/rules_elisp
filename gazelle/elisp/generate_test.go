@@ -1,4 +1,4 @@
-// Copyright 2022, 2025 Google LLC
+// Copyright 2022, 2025, 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,9 +18,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bazelbuild/bazel-gazelle/language"
-	"github.com/bazelbuild/bazel-gazelle/rule"
-	"github.com/bazelbuild/bazel-gazelle/testtools"
+	"github.com/bazel-contrib/bazel-gazelle/v2/compat"
+	"github.com/bazel-contrib/bazel-gazelle/v2/language"
+	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
+	"github.com/bazel-contrib/bazel-gazelle/v2/testtools"
 	"github.com/bazelbuild/buildtools/build"
 	"github.com/google/go-cmp/cmp"
 
@@ -73,7 +74,7 @@ func TestGenerateRules(t *testing.T) {
 	})
 	t.Cleanup(cleanup)
 
-	lang := elisp.NewLanguage()
+	lang := compat.LanguageV2(elisp.NewLanguage())
 	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
 
 	for _, tc := range []struct {
@@ -129,7 +130,10 @@ func TestGenerateRules(t *testing.T) {
 				Rel:          tc.pkg,
 				RegularFiles: tc.files,
 			}
-			got := lang.GenerateRules(args)
+			got, err := lang.Generate(t.Context(), args)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if diff := cmp.Diff(got, tc.want, cmp.Transformer("", transformRule)); diff != "" {
 				t.Error("-got +want:\n", diff)
 			}
