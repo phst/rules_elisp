@@ -30,11 +30,4 @@ func NewV2() language.Language { return elisp{} }
 
 type elisp struct{}
 
-// NewLanguage always panics.
-//
-// Deprecated: Use [NewV2] instead.
-func NewLanguage() language.Language {
-	panic("use elisp.NewV2 instead")
-}
-
 func (elisp) Name() string { return "elisp" }
