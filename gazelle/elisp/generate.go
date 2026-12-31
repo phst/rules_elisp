@@ -33,6 +33,7 @@ import (
 
 var _ language.Generator = elisp{}
 
+// Kinds implements [language.Generator.Kinds].
 func (elisp) Kinds() []rule.KindInfo {
 	return []rule.KindInfo{
 		{

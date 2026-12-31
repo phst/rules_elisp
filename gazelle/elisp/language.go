@@ -30,4 +30,5 @@ func NewV2() language.Language { return elisp{} }
 
 type elisp struct{}
 
+// Name implements [language.Language.Name].  It returns the string “elisp”.
 func (elisp) Name() string { return "elisp" }
