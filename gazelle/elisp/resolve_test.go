@@ -23,7 +23,6 @@ import (
 	"github.com/bazel-contrib/bazel-gazelle/v2/resolve"
 	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
 	"github.com/bazel-contrib/bazel-gazelle/v2/testtools"
-	"github.com/bazelbuild/bazel-gazelle/repo"
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/phst/rules_elisp/gazelle/elisp"
@@ -65,19 +64,16 @@ elisp_library(
 		t.Fatal(err)
 	}
 	ix.Finish()
-	rc, cleanup := repo.NewRemoteCache(nil)
-	defer cleanup()
 	testRule := rule.NewRule("elisp_test", "lib_test")
 	imports := elisp.Imports{Requires: []elisp.Feature{"lib"}}
 	lbl := label.New("", "pkg", "lib_test")
 
 	resolveArgs := resolve.ResolveArgs{
-		Config:      cfg,
-		Index:       ix,
-		Rule:        testRule,
-		From:        lbl,
-		RemoteCache: rc,
-		Imports:     imports,
+		Config:  cfg,
+		Index:   ix,
+		Rule:    testRule,
+		From:    lbl,
+		Imports: imports,
 	}
 	if err := lang.Resolve(t.Context(), resolveArgs); err != nil {
 		t.Error(err)

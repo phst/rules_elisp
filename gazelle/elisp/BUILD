@@ -64,7 +64,6 @@ go_test(
         ":elisp",
         "@com_github_bazelbuild_buildtools//build",
         "@com_github_google_go_cmp//cmp",
-        "@gazelle//repo",
         "@gazelle//v2/config",
         "@gazelle//v2/label",
         "@gazelle//v2/language",
