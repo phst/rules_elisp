@@ -33,6 +33,54 @@ import (
 
 var _ language.Generator = elisp{}
 
+func (elisp) Kinds() []rule.KindInfo {
+	return []rule.KindInfo{
+		{
+			Name:       "elisp_library",
+			LoadedFrom: label.New(moduleName, "elisp", "elisp_library.bzl"),
+			NonEmptyAttrs: map[string]bool{
+				"srcs":      true,
+				"outs":      true,
+				"deps":      true,
+				"load_path": true,
+			},
+			MergeableAttrs: map[string]bool{"srcs": true},
+			ResolveAttrs:   map[string]bool{"deps": true},
+		},
+		{
+			Name:          "elisp_proto_library",
+			LoadedFrom:    label.New(moduleName, "elisp/proto", "elisp_proto_library.bzl"),
+			NonEmptyAttrs: map[string]bool{"deps": true},
+		},
+		{
+			Name:       "elisp_binary",
+			LoadedFrom: label.New(moduleName, "elisp", "elisp_binary.bzl"),
+			NonEmptyAttrs: map[string]bool{
+				"src":  true,
+				"deps": true,
+			},
+			ResolveAttrs: map[string]bool{"deps": true},
+		},
+		{
+			Name:       "elisp_test",
+			LoadedFrom: label.New(moduleName, "elisp", "elisp_test.bzl"),
+			NonEmptyAttrs: map[string]bool{
+				"srcs": true,
+				"deps": true,
+			},
+			MergeableAttrs: map[string]bool{"srcs": true},
+			ResolveAttrs:   map[string]bool{"deps": true},
+		},
+		{
+			Name:          "elisp_manual",
+			LoadedFrom:    label.New(moduleName, "elisp", "elisp_manual.bzl"),
+			NonEmptyAttrs: map[string]bool{"src": true},
+		},
+	}
+}
+
+const moduleName = "rules_elisp"
+
 // Generate implements [language.Generator.Generate].  It generates
 // elisp_library, elisp_proto_library, or elisp_test rules, one per source file.
 // It adds the features required by each file to the

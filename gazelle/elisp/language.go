@@ -18,11 +18,7 @@
 // and https://github.com/bazel-contrib/bazel-gazelle/blob/master/extend.md.
 package elisp
 
-import (
-	"github.com/bazel-contrib/bazel-gazelle/v2/label"
-	"github.com/bazel-contrib/bazel-gazelle/v2/language"
-	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
-)
+import "github.com/bazel-contrib/bazel-gazelle/v2/language"
 
 // NewV2 returns a Gazelle language object for Emacs Lisp.  The name of the
 // language is “elisp”.
@@ -42,51 +38,3 @@ func NewLanguage() language.Language {
 }
 
 func (elisp) Name() string { return "elisp" }
-
-func (elisp) Kinds() []rule.KindInfo {
-	return []rule.KindInfo{
-		{
-			Name:       "elisp_library",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_library.bzl"),
-			NonEmptyAttrs: map[string]bool{
-				"srcs":      true,
-				"outs":      true,
-				"deps":      true,
-				"load_path": true,
-			},
-			MergeableAttrs: map[string]bool{"srcs": true},
-			ResolveAttrs:   map[string]bool{"deps": true},
-		},
-		{
-			Name:          "elisp_proto_library",
-			LoadedFrom:    label.New(moduleName, "elisp/proto", "elisp_proto_library.bzl"),
-			NonEmptyAttrs: map[string]bool{"deps": true},
-		},
-		{
-			Name:       "elisp_binary",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_binary.bzl"),
-			NonEmptyAttrs: map[string]bool{
-				"src":  true,
-				"deps": true,
-			},
-			ResolveAttrs: map[string]bool{"deps": true},
-		},
-		{
-			Name:       "elisp_test",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_test.bzl"),
-			NonEmptyAttrs: map[string]bool{
-				"srcs": true,
-				"deps": true,
-			},
-			MergeableAttrs: map[string]bool{"srcs": true},
-			ResolveAttrs:   map[string]bool{"deps": true},
-		},
-		{
-			Name:          "elisp_manual",
-			LoadedFrom:    label.New(moduleName, "elisp", "elisp_manual.bzl"),
-			NonEmptyAttrs: map[string]bool{"src": true},
-		},
-	}
-}
-
-const moduleName = "rules_elisp"
