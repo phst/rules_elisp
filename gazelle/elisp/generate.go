@@ -37,7 +37,7 @@ func (elisp) Kinds() []rule.KindInfo {
 	return []rule.KindInfo{
 		{
 			Name:       "elisp_library",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_library.bzl"),
+			LoadedFrom: label.New("rules_elisp", "elisp", "elisp_library.bzl"),
 			NonEmptyAttrs: map[string]bool{
 				"srcs":      true,
 				"outs":      true,
@@ -49,12 +49,12 @@ func (elisp) Kinds() []rule.KindInfo {
 		},
 		{
 			Name:          "elisp_proto_library",
-			LoadedFrom:    label.New(moduleName, "elisp/proto", "elisp_proto_library.bzl"),
+			LoadedFrom:    label.New("rules_elisp", "elisp/proto", "elisp_proto_library.bzl"),
 			NonEmptyAttrs: map[string]bool{"deps": true},
 		},
 		{
 			Name:       "elisp_binary",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_binary.bzl"),
+			LoadedFrom: label.New("rules_elisp", "elisp", "elisp_binary.bzl"),
 			NonEmptyAttrs: map[string]bool{
 				"src":  true,
 				"deps": true,
@@ -63,7 +63,7 @@ func (elisp) Kinds() []rule.KindInfo {
 		},
 		{
 			Name:       "elisp_test",
-			LoadedFrom: label.New(moduleName, "elisp", "elisp_test.bzl"),
+			LoadedFrom: label.New("rules_elisp", "elisp", "elisp_test.bzl"),
 			NonEmptyAttrs: map[string]bool{
 				"srcs": true,
 				"deps": true,
@@ -73,13 +73,11 @@ func (elisp) Kinds() []rule.KindInfo {
 		},
 		{
 			Name:          "elisp_manual",
-			LoadedFrom:    label.New(moduleName, "elisp", "elisp_manual.bzl"),
+			LoadedFrom:    label.New("rules_elisp", "elisp", "elisp_manual.bzl"),
 			NonEmptyAttrs: map[string]bool{"src": true},
 		},
 	}
 }
-
-const moduleName = "rules_elisp"
 
 // Generate implements [language.Generator.Generate].  It generates
 // elisp_library, elisp_proto_library, or elisp_test rules, one per source file.
