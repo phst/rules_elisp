@@ -1,4 +1,4 @@
-# Copyright 2021-2026 Google LLC
+# Copyright 2021-2027 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ go_test(
     ],
     deps = [
         ":elisp",
-        "@com_github_bazelbuild_buildtools//build",
+        "@com_github_bazel_contrib_buildtools_v10//build",
         "@com_github_google_go_cmp//cmp",
         "@gazelle//v2/config",
         "@gazelle//v2/label",
