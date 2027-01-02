@@ -17,7 +17,8 @@ module github.com/phst/rules_elisp
 go 1.26.7
 
 require (
-	github.com/bazel-contrib/buildtools/v10 v10.2.0
+	github.com/bazel-contrib/bazel-gazelle/v2 v2.0.0-beta.1
+	github.com/bazel-contrib/buildtools/v10 v10.3.0
 	github.com/bazelbuild/bazel-gazelle v0.55.0
 	github.com/bazelbuild/rules_go v0.66.0
 	github.com/goaux/decowriter v1.0.0
@@ -28,7 +29,6 @@ require (
 )
 
 require (
-	github.com/bazel-contrib/bazel-gazelle/v2 v2.0.0-beta.1 // indirect
 	github.com/bazelbuild/buildtools v1.0.0-rc.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/google/addlicense v1.2.0 // indirect
