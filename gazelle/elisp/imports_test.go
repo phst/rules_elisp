@@ -158,10 +158,9 @@ func TestImports(t *testing.T) {
 			if n := len(f.Rules); n != 1 {
 				t.Fatalf("got %d rules in BUILD file, want one", n)
 			}
-			r := f.Rules[0]
 			impArgs := resolve.ImportsArgs{
 				Config: cfg,
-				Rule:   r,
+				Rule:   f.Rules[0],
 				File:   f,
 			}
 			got, err := lang.Imports(t.Context(), impArgs)

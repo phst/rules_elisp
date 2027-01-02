@@ -68,15 +68,13 @@ elisp_library(
 	}
 	ix.Finish()
 	testRule := rule.NewRule("elisp_test", "lib_test")
-	imports := elisp.Imports{Requires: []elisp.Feature{"lib"}}
-	lbl := label.New("", "pkg", "lib_test")
 
 	resolveArgs := resolve.ResolveArgs{
 		Config:  cfg,
 		Index:   ix,
 		Rule:    testRule,
-		From:    lbl,
-		Imports: imports,
+		From:    label.New("", "pkg", "lib_test"),
+		Imports: elisp.Imports{Requires: []elisp.Feature{"lib"}},
 	}
 	if err := lang.Resolve(t.Context(), resolveArgs); err != nil {
 		t.Error(err)
