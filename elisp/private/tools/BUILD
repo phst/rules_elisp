@@ -1,4 +1,4 @@
-# Copyright 2020-2026 Google LLC
+# Copyright 2020-2027 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -148,6 +148,15 @@ cc_library(
     hdrs = ["emacs.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
+    linkopts = LINKOPTS,
+    linkstatic = True,
+    local_defines = DEFINES,
+    visibility = ["//elisp/toolchains:__pkg__"],
+    deps = [
+        ":platform",
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/types:span",
+    ],
     implementation_deps = [
         ":runfiles",
         ":strings",
@@ -158,15 +167,6 @@ cc_library(
         "@abseil-cpp//absl/strings",
         "@rules_cc//cc/runfiles",  # keep
     ],
-    linkopts = LINKOPTS,
-    linkstatic = True,
-    local_defines = DEFINES,
-    visibility = ["//elisp/toolchains:__pkg__"],
-    deps = [
-        ":platform",
-        "@abseil-cpp//absl/status:statusor",
-        "@abseil-cpp//absl/types:span",
-    ],
 )
 
 cc_library(
@@ -175,12 +175,6 @@ cc_library(
     hdrs = ["local.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
-    implementation_deps = [
-        ":strings",
-        ":system",
-        "@abseil-cpp//absl/status",
-        "@abseil-cpp//absl/status:status_macros",  # keep
-    ],
     linkopts = LINKOPTS,
     linkstatic = True,
     local_defines = DEFINES,
@@ -190,6 +184,12 @@ cc_library(
         "@abseil-cpp//absl/status:statusor",
         "@abseil-cpp//absl/types:span",
     ],
+    implementation_deps = [
+        ":strings",
+        ":system",
+        "@abseil-cpp//absl/status",
+        "@abseil-cpp//absl/status:status_macros",  # keep
+    ],
 )
 
 cc_library(
@@ -198,6 +198,18 @@ cc_library(
     hdrs = ["binary.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
+    linkopts = LINKOPTS,
+    linkstatic = True,
+    local_defines = DEFINES,
+    visibility = [
+        "//elisp:__pkg__",
+        "//internal/wrap:__pkg__",
+    ],
+    deps = [
+        ":platform",
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/types:span",
+    ],
     implementation_deps = [
         ":load",
         ":manifest",
@@ -213,18 +225,6 @@ cc_library(
         "@abseil-cpp//absl/strings:str_format",
         "@rules_cc//cc/runfiles",  # keep
     ],
-    linkopts = LINKOPTS,
-    linkstatic = True,
-    local_defines = DEFINES,
-    visibility = [
-        "//elisp:__pkg__",
-        "//internal/wrap:__pkg__",
-    ],
-    deps = [
-        ":platform",
-        "@abseil-cpp//absl/status:statusor",
-        "@abseil-cpp//absl/types:span",
-    ],
 )
 
 # This is called “tst” and not “test” to keep Gazelle from thinking it’s a test
@@ -237,6 +237,19 @@ cc_library(
     copts = COPTS + CXXOPTS,
     data = [":run-tst.elc"],
     features = FEATURES,
+    linkopts = LINKOPTS,
+    linkstatic = True,
+    local_defines = DEFINES + [
+        # See https://github.com/bazelbuild/bazel/issues/10859 why we need to
+        # add additional quoting.
+        rlocation('RULES_ELISP_RUN_TST_ELC=R"*(^)*"', ":run-tst.elc"),
+    ],
+    visibility = ["//elisp:__pkg__"],
+    deps = [
+        ":platform",
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/types:span",
+    ],
     implementation_deps = [
         ":load",
         ":manifest",
@@ -250,19 +263,6 @@ cc_library(
         "@abseil-cpp//absl/strings:str_format",
         "@abseil-cpp//absl/time",
         "@rules_cc//cc/runfiles",  # keep
-    ],
-    linkopts = LINKOPTS,
-    linkstatic = True,
-    local_defines = DEFINES + [
-        # See https://github.com/bazelbuild/bazel/issues/10859 why we need to
-        # add additional quoting.
-        rlocation('RULES_ELISP_RUN_TST_ELC=R"*(^)*"', ":run-tst.elc"),
-    ],
-    visibility = ["//elisp:__pkg__"],
-    deps = [
-        ":platform",
-        "@abseil-cpp//absl/status:statusor",
-        "@abseil-cpp//absl/types:span",
     ],
 )
 
@@ -288,13 +288,6 @@ cc_library(
     copts = COPTS + CXXOPTS,
     data = ["//elisp/runfiles:runfiles.elc"],
     features = FEATURES,
-    implementation_deps = [
-        ":strings",
-        ":system",
-        "@abseil-cpp//absl/status",
-        "@abseil-cpp//absl/status:status_macros",  # keep
-        "@abseil-cpp//absl/strings:str_format",
-    ],
     linkopts = LINKOPTS,
     linkstatic = True,
     local_defines = DEFINES + [
@@ -309,6 +302,13 @@ cc_library(
         "@abseil-cpp//absl/status:statusor",
         "@abseil-cpp//absl/types:span",
     ],
+    implementation_deps = [
+        ":strings",
+        ":system",
+        "@abseil-cpp//absl/status",
+        "@abseil-cpp//absl/status:status_macros",  # keep
+        "@abseil-cpp//absl/strings:str_format",
+    ],
 )
 
 cc_library(
@@ -317,6 +317,17 @@ cc_library(
     hdrs = ["manifest.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
+    linkopts = LINKOPTS,
+    linkstatic = True,
+    local_defines = DEFINES,
+    visibility = ["//tests/tools:__pkg__"],
+    deps = [
+        ":platform",
+        ":system",
+        "@abseil-cpp//absl/base:nullability",
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/types:span",
+    ],
     implementation_deps = [
         ":manifest_cc_proto",
         "@abseil-cpp//absl/algorithm:container",
@@ -331,17 +342,6 @@ cc_library(
         "@protobuf//src/google/protobuf/io",
         "@protobuf//src/google/protobuf/json",
     ],
-    linkopts = LINKOPTS,
-    linkstatic = True,
-    local_defines = DEFINES,
-    visibility = ["//tests/tools:__pkg__"],
-    deps = [
-        ":platform",
-        ":system",
-        "@abseil-cpp//absl/base:nullability",
-        "@abseil-cpp//absl/status:statusor",
-        "@abseil-cpp//absl/types:span",
-    ],
 )
 
 cc_library(
@@ -350,17 +350,17 @@ cc_library(
     hdrs = ["copy.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
-    implementation_deps = [
-        ":platform",
-        "@abseil-cpp//absl/status:status_macros",  # keep
-        "@abseil-cpp//absl/strings:str_format",
-    ],
     linkopts = LINKOPTS,
     linkstatic = True,
     local_defines = DEFINES,
     deps = [
         ":system",
         "@abseil-cpp//absl/status",
+    ],
+    implementation_deps = [
+        ":platform",
+        "@abseil-cpp//absl/status:status_macros",  # keep
+        "@abseil-cpp//absl/strings:str_format",
     ],
 )
 
@@ -370,15 +370,6 @@ cc_library(
     hdrs = ["runfiles.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
-    implementation_deps = [
-        ":strings",
-        "@abseil-cpp//absl/log",
-        "@abseil-cpp//absl/log:check",
-        "@abseil-cpp//absl/status",
-        "@abseil-cpp//absl/status:status_macros",  # keep
-        "@abseil-cpp//absl/strings",
-        "@abseil-cpp//absl/strings:str_format",
-    ],
     linkopts = LINKOPTS,
     linkstatic = True,
     local_defines = DEFINES,
@@ -392,6 +383,15 @@ cc_library(
         "@abseil-cpp//absl/types:span",
         "@rules_cc//cc/runfiles",
     ],
+    implementation_deps = [
+        ":strings",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/status",
+        "@abseil-cpp//absl/status:status_macros",  # keep
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+    ],
 )
 
 cc_library(
@@ -400,22 +400,6 @@ cc_library(
     hdrs = ["system.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
-    implementation_deps = [
-        ":numeric",
-        "@abseil-cpp//absl/algorithm:container",
-        "@abseil-cpp//absl/base:no_destructor",
-        "@abseil-cpp//absl/cleanup",
-        "@abseil-cpp//absl/container:hash_container_defaults",
-        "@abseil-cpp//absl/log",
-        "@abseil-cpp//absl/log:check",
-        "@abseil-cpp//absl/log:die_if_null",
-        "@abseil-cpp//absl/memory",
-        "@abseil-cpp//absl/random",
-        "@abseil-cpp//absl/status:status_builder",  # keep
-        "@abseil-cpp//absl/status:status_macros",  # keep
-        "@abseil-cpp//absl/strings",
-        "@abseil-cpp//absl/types:source_location",  # keep
-    ],
     linkopts = LINKOPTS + select({
         "//private:msvc_or_clang_cl": [
             # keep sorted
@@ -440,6 +424,22 @@ cc_library(
         "@abseil-cpp//absl/strings:str_format",
         "@abseil-cpp//absl/time",
         "@abseil-cpp//absl/types:span",
+    ],
+    implementation_deps = [
+        ":numeric",
+        "@abseil-cpp//absl/algorithm:container",
+        "@abseil-cpp//absl/base:no_destructor",
+        "@abseil-cpp//absl/cleanup",
+        "@abseil-cpp//absl/container:hash_container_defaults",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/log:die_if_null",
+        "@abseil-cpp//absl/memory",
+        "@abseil-cpp//absl/random",
+        "@abseil-cpp//absl/status:status_builder",  # keep
+        "@abseil-cpp//absl/status:status_macros",  # keep
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/types:source_location",  # keep
     ],
 )
 
@@ -477,10 +477,6 @@ cc_library(
     hdrs = ["strings.h"],
     copts = COPTS + CXXOPTS,
     features = FEATURES,
-    implementation_deps = [
-        "@abseil-cpp//absl/algorithm:container",
-        "@abseil-cpp//absl/strings:str_format",
-    ],
     linkopts = LINKOPTS,
     linkstatic = True,
     local_defines = DEFINES,
@@ -488,6 +484,10 @@ cc_library(
     deps = [
         "@abseil-cpp//absl/status",
         "@abseil-cpp//absl/strings",
+    ],
+    implementation_deps = [
+        "@abseil-cpp//absl/algorithm:container",
+        "@abseil-cpp//absl/strings:str_format",
     ],
 )
 
