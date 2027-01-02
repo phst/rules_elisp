@@ -1,4 +1,4 @@
-// Copyright 2022, 2025, 2026 Google LLC
+// Copyright 2022, 2025-2027 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -81,15 +81,6 @@ func TestGenerate(t *testing.T) {
 		language.Generator
 	}
 	lang := elisp.NewV2().(generatorLang)
-	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
-	args := config.ConfigureArgs{
-		Config: cfg,
-		Rel:    "",
-		File:   nil,
-	}
-	if err := lang.Configure(t.Context(), args); err != nil {
-		t.Fatal(err)
-	}
 
 	for _, tc := range []struct {
 		pkg     string
@@ -140,13 +131,22 @@ func TestGenerate(t *testing.T) {
 		},
 	} {
 		t.Run(tc.pkg, func(t *testing.T) {
-			args := language.GenerateArgs{
+			cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
+			cfgArgs := config.ConfigureArgs{
+				Config: cfg,
+				Rel:    tc.pkg,
+				File:   nil,
+			}
+			if err := lang.Configure(t.Context(), cfgArgs); err != nil {
+				t.Fatal(err)
+			}
+			genArgs := language.GenerateArgs{
 				Config:       cfg,
 				Dir:          filepath.Join(dir, filepath.FromSlash(tc.pkg)),
 				Rel:          tc.pkg,
 				RegularFiles: tc.files,
 			}
-			got, err := lang.Generate(t.Context(), args)
+			got, err := lang.Generate(t.Context(), genArgs)
 			if diff := cmp.Diff(got, tc.want, cmp.Transformer("", transformRule)); diff != "" {
 				t.Error("-got +want:\n", diff)
 			}

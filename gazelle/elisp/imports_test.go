@@ -1,4 +1,4 @@
-// Copyright 2021, 2025, 2026 Google LLC
+// Copyright 2021, 2025-2027 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -36,15 +36,7 @@ func TestImports(t *testing.T) {
 		resolve.Indexer
 	}
 	lang := elisp.NewV2().(indexerLang)
-	cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
-	args := config.ConfigureArgs{
-		Config: cfg,
-		Rel:    "",
-		File:   nil,
-	}
-	if err := lang.Configure(t.Context(), args); err != nil {
-		t.Fatal(err)
-	}
+
 	for _, tc := range []struct {
 		desc, pkg, build string
 		want             resolve.ImportsResult
@@ -154,16 +146,25 @@ func TestImports(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			cfg := testtools.NewTestConfig(t, nil, []language.Language{lang}, nil)
+			cfgArgs := config.ConfigureArgs{
+				Config: cfg,
+				Rel:    tc.pkg,
+				File:   f,
+			}
+			if err := lang.Configure(t.Context(), cfgArgs); err != nil {
+				t.Fatal(err)
+			}
 			if n := len(f.Rules); n != 1 {
 				t.Fatalf("got %d rules in BUILD file, want one", n)
 			}
 			r := f.Rules[0]
-			args := resolve.ImportsArgs{
+			impArgs := resolve.ImportsArgs{
 				Config: cfg,
 				Rule:   r,
 				File:   f,
 			}
-			got, err := lang.Imports(t.Context(), args)
+			got, err := lang.Imports(t.Context(), impArgs)
 			if err != nil {
 				t.Fatal(err)
 			}
