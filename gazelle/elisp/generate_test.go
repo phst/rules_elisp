@@ -23,7 +23,7 @@ import (
 	"github.com/bazel-contrib/bazel-gazelle/v2/language"
 	"github.com/bazel-contrib/bazel-gazelle/v2/rule"
 	"github.com/bazel-contrib/bazel-gazelle/v2/testtools"
-	"github.com/bazelbuild/buildtools/build"
+	"github.com/bazel-contrib/buildtools/v10/build"
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/phst/rules_elisp/gazelle/elisp"

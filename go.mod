@@ -1,4 +1,4 @@
-// Copyright 2023-2026 Google LLC
+// Copyright 2023-2027 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,8 +17,8 @@ module github.com/phst/rules_elisp
 go 1.26.7
 
 require (
+	github.com/bazel-contrib/buildtools/v10 v10.2.0
 	github.com/bazelbuild/bazel-gazelle v0.55.0
-	github.com/bazelbuild/buildtools v1.0.0-rc.1
 	github.com/bazelbuild/rules_go v0.66.0
 	github.com/goaux/decowriter v1.0.0
 	github.com/google/go-cmp v0.7.0
@@ -29,7 +29,7 @@ require (
 
 require (
 	github.com/bazel-contrib/bazel-gazelle/v2 v2.0.0-beta.1 // indirect
-	github.com/bazel-contrib/buildtools/v10 v10.2.0 // indirect
+	github.com/bazelbuild/buildtools v1.0.0-rc.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/google/addlicense v1.2.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect

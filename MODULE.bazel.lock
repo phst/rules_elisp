@@ -569,14 +569,14 @@
       ],
       "required_mod_files_v1": [
         {
+          "importpath": "github.com/bazel-contrib/buildtools/v10",
+          "sha256": "3b1d2865f20e75b4a646170ee6350b2fce1ff374db9eacaa6a334c5df7885d8e",
+          "version": "v10.2.0"
+        },
+        {
           "importpath": "github.com/bazelbuild/bazel-gazelle",
           "sha256": "1df5817f056bccee14a1fa2bae6ecbceb9ce7720019da2c501d9324782383577",
           "version": "v0.55.0"
-        },
-        {
-          "importpath": "github.com/bazelbuild/buildtools",
-          "sha256": "4ecfe65d6e765de9b94d8d1add832362e078031f4761e119d418ea6bf6508b94",
-          "version": "v1.0.0-rc.1"
         },
         {
           "importpath": "github.com/bazelbuild/rules_go",
@@ -614,9 +614,9 @@
           "version": "v2.0.0-beta.1"
         },
         {
-          "importpath": "github.com/bazel-contrib/buildtools/v10",
-          "sha256": "3b1d2865f20e75b4a646170ee6350b2fce1ff374db9eacaa6a334c5df7885d8e",
-          "version": "v10.2.0"
+          "importpath": "github.com/bazelbuild/buildtools",
+          "sha256": "4ecfe65d6e765de9b94d8d1add832362e078031f4761e119d418ea6bf6508b94",
+          "version": "v1.0.0-rc.1"
         },
         {
           "importpath": "github.com/bmatcuk/doublestar/v4",
