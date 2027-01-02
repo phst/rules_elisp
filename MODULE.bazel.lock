@@ -569,9 +569,14 @@
       ],
       "required_mod_files_v1": [
         {
+          "importpath": "github.com/bazel-contrib/bazel-gazelle/v2",
+          "sha256": "07bf6292ce307261f66bba080ce021f635c56e8d9cbf6cfac46548d6d41b4ea2",
+          "version": "v2.0.0-beta.1"
+        },
+        {
           "importpath": "github.com/bazel-contrib/buildtools/v10",
-          "sha256": "3b1d2865f20e75b4a646170ee6350b2fce1ff374db9eacaa6a334c5df7885d8e",
-          "version": "v10.2.0"
+          "sha256": "ac06c454339d3aef4cc59fe7a49f28a6436dec76427af824215bfccfde103e46",
+          "version": "v10.3.0"
         },
         {
           "importpath": "github.com/bazelbuild/bazel-gazelle",
@@ -607,11 +612,6 @@
           "importpath": "google.golang.org/protobuf",
           "sha256": "a75c105a852fbd8da8d8cfac09c2eab9a206cfd27ed37c973737e23f632ca96e",
           "version": "v1.36.12"
-        },
-        {
-          "importpath": "github.com/bazel-contrib/bazel-gazelle/v2",
-          "sha256": "07bf6292ce307261f66bba080ce021f635c56e8d9cbf6cfac46548d6d41b4ea2",
-          "version": "v2.0.0-beta.1"
         },
         {
           "importpath": "github.com/bazelbuild/buildtools",
